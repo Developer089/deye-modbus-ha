@@ -4,6 +4,7 @@ Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/developer089)
 
 > This is a **custom repository**. It is not (yet) in the default catalog, so you add it by link — see [Installation](#installation).
 
@@ -200,6 +201,10 @@ The control and service entities **write settings to your inverter**. Changing w
 
 ---
 
+## Support
+
+This integration is free and open source. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/developer089) — entirely optional.
+
 ## Credits
 
 - Architecture modeled on a **Growatt Modbus** Home Assistant integration (coordinator + YAML-driven register map pattern).
@@ -255,3 +260,7 @@ Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátě
 ### Upozornění
 
 Zápisové entity a služby **mění nastavení měniče** a mohou ovlivnit jeho chování i baterii. Používejte na vlastní riziko. Pozor: měnič/logger přijímá **jen jedno Modbus spojení** — integrace se proto vylučuje se SolarMAN cloudem i s jiným Modbus dotazovačem.
+
+### Podpora
+
+Integrace je zdarma a s otevřeným kódem. Pokud vám ušetřila čas, můžete mi [koupit kávu](https://buymeacoffee.com/developer089) — je to zcela dobrovolné.
