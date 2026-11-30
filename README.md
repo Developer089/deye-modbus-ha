@@ -115,8 +115,8 @@ Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
 
 | Type | Entities |
 |------|----------|
-| Switch | Inverter On/Off, Solar Sell (Export), Grid Charge Enable, Generator Charge Enable, Grid Signal, Generator Signal, Generator Force, Grid / Generator Peak Shaving, Micro Inverter Export Cutoff, On Grid Always On |
-| Select | Work Mode (Selling First / Zero Export To Load / Zero Export To CT), Energy Pattern (Battery First / Load First), Gen Port Mode (Generator / Smart Load / Micro Inv Input) |
+| Switch | Inverter On/Off, Solar Sell (Export), Grid Charge Enable, Generator Charge Enable, Grid Charge Signal, Generator Charge Signal, Generator Force, Grid / Generator Peak Shaving, Micro Inverter Export Cutoff, On Grid Always On |
+| Select | Work Mode (Selling First / Zero Export To Load / Zero Export To CT), Energy Pattern (Battery First / Load First), Generator Port Mode (Generator / Smart Load / Micro Inv Input) |
 | Number | Max Sell Power (register 143), Max Solar Power (register 340), Active Power Regulation, Battery Max Charge/Discharge Current, Grid Charge Current, Battery Shutdown/Restart/Low SOC, Battery Capacity, Grid Voltage High/Low limits |
 | Number (battery) | Equalization / Absorption / Float / Empty / Shutdown / Restart / Low voltage, Equalization cycle and time, Temperature compensation, Resistance, Charge efficiency |
 | Number (charging) | Grid Charge Start Voltage / SOC, Generator Charge Start Voltage / SOC, Generator Charge Current, Generator Max Run Time / Cooling Time / Min Solar Power |
@@ -127,13 +127,13 @@ Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
 
 The entities mirror the *Time of Use* table on the inverter screen:
 
-- **Time Of Use** switches the whole schedule on or off; **TOU Monday … TOU Sunday** select the days it runs (all eight live in register 146).
-- **TOU Time N** is when slot N starts. A slot lasts until the next slot's time; slot 6 wraps around to slot 1. Times are rounded down to 5 minutes, like on the inverter.
-- **TOU Power N** is the battery power limit (W) during the slot.
-- **TOU Voltage N** / **TOU SOC N** is the level the battery is held at in the slot: it is discharged down to it, and charged up to it when a charge source is allowed. The inverter uses **only one of the two** — the read-only **Battery Control Mode** sensor tells you which (`Voltage` → TOU Voltage, `Capacity (SOC)` → TOU SOC). Batteries without BMS communication normally run in voltage mode.
-- **TOU Charge Source N** allows charging from the grid and/or generator in the slot.
+- **Time Of Use** switches the whole schedule on or off; **TOU Day 1 Monday … TOU Day 7 Sunday** select the days it runs (all eight live in register 146).
+- **TOU N Time** is when slot N starts. A slot lasts until the next slot's time; slot 6 wraps around to slot 1. Times are rounded down to 5 minutes, like on the inverter.
+- **TOU N Power** is the battery power limit (W) during the slot.
+- **TOU N Voltage** / **TOU N SOC** is the level the battery is held at in the slot: it is discharged down to it, and charged up to it when a charge source is allowed. The inverter uses **only one of the two** — the read-only **Battery Control Mode** sensor tells you which (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Batteries without BMS communication normally run in voltage mode.
+- **TOU N Charge Source** allows charging from the grid and/or generator in the slot.
 
-There are no separate charge / discharge power registers on these inverters: charging is capped by *Battery Max Charge Current* and *Grid Charge Current*, discharging by *TOU Power* and *Battery Max Discharge Current*.
+There are no separate charge / discharge power registers on these inverters: charging is capped by *Battery Max Charge Current* and *Grid Charge Current*, discharging by *TOU N Power* and *Battery Max Discharge Current*.
 
 > **Disabled-by-default entities.** To keep the device tidy, some entities ship disabled: PV3/PV4, per-phase inverter/load detail, generator/backup, grid protection limits and a few rarely changed battery parameters. Enable any of them under the device's **Entities** list → open the entity → **Settings** → toggle *Enabled*.
 
@@ -250,7 +250,7 @@ IP adresu měniče najdete v seznamu klientů DHCP na routeru; doporučuje se na
 
 Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátěž, teploty, denní i celková energie) a ovládací prvky (režim práce, prodej do sítě, nabíjení ze sítě/generátoru, Energy Pattern, limity proudu a SOC baterie, napětí baterie, start nabíjení ze sítě a z generátoru, Smart Load, peak shaving, maximální prodejní výkon, programování podle času – TOU). Některé entity jsou ve výchozím stavu **vypnuté** (PV3/PV4, detaily po fázích) — zapnete je v nastavení dané entity.
 
-**TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Monday … Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU Time**), limit výkonu baterie (**TOU Power**), cílovou úroveň baterie (**TOU Voltage** nebo **TOU SOC**) a povolený zdroj nabíjení (**TOU Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU Voltage, `Capacity (SOC)` → TOU SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
+**TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Day 1 Monday … TOU Day 7 Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU N Time**), limit výkonu baterie (**TOU N Power**), cílovou úroveň baterie (**TOU N Voltage** nebo **TOU N SOC**) a povolený zdroj nabíjení (**TOU N Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
 
 ### Upozornění
 
