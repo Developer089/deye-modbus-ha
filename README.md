@@ -115,9 +115,12 @@ Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
 
 | Type | Entities |
 |------|----------|
-| Switch | Inverter On/Off, Solar Sell (Export), Grid Charge Enable, Generator Charge Enable |
-| Select | Work Mode (Selling First / Zero Export To Load / Zero Export To CT), Gen Port Mode (Generator / Smart Load / Micro Inv Input) |
+| Switch | Inverter On/Off, Solar Sell (Export), Grid Charge Enable, Generator Charge Enable, Grid Signal, Generator Signal, Generator Force, Grid / Generator Peak Shaving, Micro Inverter Export Cutoff, On Grid Always On |
+| Select | Work Mode (Selling First / Zero Export To Load / Zero Export To CT), Energy Pattern (Battery First / Load First), Gen Port Mode (Generator / Smart Load / Micro Inv Input) |
 | Number | Max Sell Power (register 143), Max Solar Power (register 340), Active Power Regulation, Battery Max Charge/Discharge Current, Grid Charge Current, Battery Shutdown/Restart/Low SOC, Battery Capacity, Grid Voltage High/Low limits |
+| Number (battery) | Equalization / Absorption / Float / Empty / Shutdown / Restart / Low voltage, Equalization cycle and time, Temperature compensation, Resistance, Charge efficiency |
+| Number (charging) | Grid Charge Start Voltage / SOC, Generator Charge Start Voltage / SOC, Generator Charge Current, Generator Max Run Time / Cooling Time / Min Solar Power |
+| Number (other) | Zero Export Power, Smart Load On / Off Voltage and SOC, Grid / Generator Peak Shaving Power, Grid Reconnect Time, Grid Frequency High/Low limits, AC Couple Frequency High |
 | Time-of-use | Master switch + weekday switches, and 6 slots × Time / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid+Generator) |
 
 ### Time of use (TOU)
@@ -132,7 +135,7 @@ The entities mirror the *Time of Use* table on the inverter screen:
 
 There are no separate charge / discharge power registers on these inverters: charging is capped by *Battery Max Charge Current* and *Grid Charge Current*, discharging by *TOU Power* and *Battery Max Discharge Current*.
 
-> **Disabled-by-default entities.** To keep the device tidy, some entities ship disabled: PV3/PV4, per-phase inverter/load detail, generator/backup, and grid protection limits. Enable any of them under the device's **Entities** list → open the entity → **Settings** → toggle *Enabled*.
+> **Disabled-by-default entities.** To keep the device tidy, some entities ship disabled: PV3/PV4, per-phase inverter/load detail, generator/backup, grid protection limits and a few rarely changed battery parameters. Enable any of them under the device's **Entities** list → open the entity → **Settings** → toggle *Enabled*.
 
 ---
 

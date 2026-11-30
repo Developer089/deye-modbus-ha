@@ -1018,8 +1018,8 @@ controls:
     unique_id: grid_vol_high
     register_type: holding
     address: 185
-    min: 180
-    max: 270
+    min: 100
+    max: 290
     step: 0.1
     unit_of_measurement: V
     mode: box
@@ -1032,12 +1032,560 @@ controls:
     unique_id: grid_vol_low
     register_type: holding
     address: 186
-    min: 180
-    max: 270
+    min: 100
+    max: 290
     step: 0.1
     unit_of_measurement: V
     mode: box
     write_factor: 10
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------- energy pattern & export
+  # Register 141 bits 0-1 hold the energy pattern; the other bits are preserved.
+  - type: select
+    name: Energy Pattern
+    unique_id: energy_pattern
+    register_type: holding
+    address: 141
+    mask: 0x03
+    icon: mdi:source-branch
+    entity_category: config
+    options:
+      - label: Battery First
+        value: 0
+      - label: Load First
+        value: 1
+
+  - type: number
+    name: Zero Export Power
+    unique_id: zero_export_power
+    register_type: holding
+    address: 104
+    min: 0
+    max: 500
+    step: 1
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    icon: mdi:transmission-tower
+    entity_category: config
+
+  # ------------------------------------------------------------- battery voltages
+  # Used when the battery runs in voltage mode (see Battery Control Mode).
+  - type: number
+    name: Battery Equalization Voltage
+    unique_id: batt_equalization_v
+    register_type: holding
+    address: 99
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-high
+    entity_category: config
+
+  - type: number
+    name: Battery Absorption Voltage
+    unique_id: batt_absorption_v
+    register_type: holding
+    address: 100
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-high
+    entity_category: config
+
+  - type: number
+    name: Battery Float Voltage
+    unique_id: batt_float_v
+    register_type: holding
+    address: 101
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-high
+    entity_category: config
+
+  - type: number
+    name: Battery Empty Voltage
+    unique_id: batt_empty_v
+    register_type: holding
+    address: 103
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-outline
+    entity_category: config
+
+  - type: number
+    name: Battery Shutdown Voltage
+    unique_id: batt_shutdown_v
+    register_type: holding
+    address: 118
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-alert
+    entity_category: config
+
+  - type: number
+    name: Battery Restart Voltage
+    unique_id: batt_restart_v
+    register_type: holding
+    address: 119
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-sync
+    entity_category: config
+
+  - type: number
+    name: Battery Low Voltage
+    unique_id: batt_low_v
+    register_type: holding
+    address: 120
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-low
+    entity_category: config
+
+  - type: number
+    name: Battery Equalization Cycle
+    unique_id: batt_equalization_days
+    register_type: holding
+    address: 105
+    min: 0
+    max: 90
+    step: 1
+    unit_of_measurement: d
+    mode: box
+    write_factor: 1
+    icon: mdi:calendar-refresh
+    entity_category: config
+
+  - type: number
+    name: Battery Equalization Time
+    unique_id: batt_equalization_hours
+    register_type: holding
+    address: 106
+    min: 0
+    max: 10
+    step: 0.5
+    unit_of_measurement: h
+    mode: box
+    write_factor: 2
+    icon: mdi:timer-outline
+    entity_category: config
+
+  - type: number
+    name: Battery Temperature Compensation
+    unique_id: batt_tempco
+    register_type: holding
+    address: 107
+    min: 0
+    max: 50
+    step: 1
+    unit_of_measurement: mV/°C
+    mode: box
+    write_factor: 1
+    icon: mdi:thermometer-lines
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Resistance
+    unique_id: batt_resistance
+    register_type: holding
+    address: 113
+    min: 0
+    max: 6000
+    step: 1
+    unit_of_measurement: mΩ
+    mode: box
+    write_factor: 1
+    icon: mdi:omega
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Charge Efficiency
+    unique_id: batt_charge_efficiency
+    register_type: holding
+    address: 114
+    min: 0
+    max: 100
+    step: 0.1
+    unit_of_measurement: '%'
+    mode: box
+    write_factor: 10
+    icon: mdi:battery-heart-variant
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------- grid / generator charging
+  # Charging from the source starts when the battery drops below the start
+  # voltage (voltage mode) or start SOC (capacity mode).
+  - type: number
+    name: Grid Charge Start Voltage
+    unique_id: grid_charge_start_v
+    register_type: holding
+    address: 126
+    min: 0
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging
+    entity_category: config
+
+  - type: number
+    name: Grid Charge Start SOC
+    unique_id: grid_charge_start_soc
+    register_type: holding
+    address: 127
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+    write_factor: 1
+    icon: mdi:battery-charging
+    entity_category: config
+
+  - type: switch
+    name: Grid Signal
+    unique_id: grid_signal
+    register_type: holding
+    address: 140
+    mask: 0x01
+    icon: mdi:transmission-tower
+    entity_category: config
+
+  - type: number
+    name: Generator Charge Start Voltage
+    unique_id: gen_charge_start_v
+    register_type: holding
+    address: 123
+    min: 0
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:engine
+    entity_category: config
+
+  - type: number
+    name: Generator Charge Start SOC
+    unique_id: gen_charge_start_soc
+    register_type: holding
+    address: 124
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+    write_factor: 1
+    icon: mdi:engine
+    entity_category: config
+
+  - type: number
+    name: Generator Charge Current
+    unique_id: gen_charge_current
+    register_type: holding
+    address: 125
+    min: 0
+    max: 240
+    step: 1
+    unit_of_measurement: A
+    mode: box
+    write_factor: 1
+    icon: mdi:engine
+    entity_category: config
+
+  - type: switch
+    name: Generator Signal
+    unique_id: gen_signal
+    register_type: holding
+    address: 140
+    mask: 0x02
+    icon: mdi:engine
+    entity_category: config
+
+  - type: number
+    name: Generator Max Run Time
+    unique_id: gen_max_run_time
+    register_type: holding
+    address: 121
+    min: 0
+    max: 24
+    step: 0.1
+    unit_of_measurement: h
+    mode: box
+    write_factor: 10
+    icon: mdi:engine
+    entity_category: config
+
+  - type: number
+    name: Generator Cooling Time
+    unique_id: gen_cooling_time
+    register_type: holding
+    address: 122
+    min: 0
+    max: 24
+    step: 0.1
+    unit_of_measurement: h
+    mode: box
+    write_factor: 10
+    icon: mdi:engine
+    entity_category: config
+
+  - type: number
+    name: Generator Min Solar Power
+    unique_id: gen_min_solar_power
+    register_type: holding
+    address: 139
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    icon: mdi:solar-power-variant
+    entity_category: config
+
+  - type: switch
+    name: Generator Force
+    unique_id: gen_force
+    register_type: holding
+    address: 132
+    on_value: 1
+    off_value: 0
+    icon: mdi:engine
+    entity_category: config
+
+  - type: switch
+    name: Generator On Grid Input
+    unique_id: gen_on_grid_input
+    register_type: holding
+    address: 189
+    on_value: 1
+    off_value: 0
+    icon: mdi:engine
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------- smart load (gen port)
+  - type: number
+    name: Smart Load Off Voltage
+    unique_id: smart_load_off_v
+    register_type: holding
+    address: 134
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:power-plug-off
+    entity_category: config
+
+  - type: number
+    name: Smart Load Off SOC
+    unique_id: smart_load_off_soc
+    register_type: holding
+    address: 135
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+    write_factor: 1
+    icon: mdi:power-plug-off
+    entity_category: config
+
+  - type: number
+    name: Smart Load On Voltage
+    unique_id: smart_load_on_v
+    register_type: holding
+    address: 136
+    min: 38
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:power-plug
+    entity_category: config
+
+  - type: number
+    name: Smart Load On SOC
+    unique_id: smart_load_on_soc
+    register_type: holding
+    address: 137
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+    write_factor: 1
+    icon: mdi:power-plug
+    entity_category: config
+
+  # ------------------------------------------------------------- peak shaving & special functions
+  # Register 178 packs two-bit fields: binary 10 = disabled, 11 = enabled.
+  - type: switch
+    name: Grid Peak Shaving
+    unique_id: grid_peak_shaving
+    register_type: holding
+    address: 178
+    mask: 0x30
+    on_value: 48
+    off_value: 32
+    icon: mdi:chart-bell-curve
+    entity_category: config
+
+  - type: number
+    name: Grid Peak Shaving Power
+    unique_id: grid_peak_shaving_power
+    register_type: holding
+    address: 191
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    icon: mdi:chart-bell-curve
+    entity_category: config
+
+  - type: switch
+    name: Generator Peak Shaving
+    unique_id: gen_peak_shaving
+    register_type: holding
+    address: 178
+    mask: 0x0C
+    on_value: 12
+    off_value: 8
+    icon: mdi:chart-bell-curve
+    entity_category: config
+
+  - type: number
+    name: Generator Peak Shaving Power
+    unique_id: gen_peak_shaving_power
+    register_type: holding
+    address: 190
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    icon: mdi:chart-bell-curve
+    entity_category: config
+
+  - type: switch
+    name: Micro Inverter Export Cutoff
+    unique_id: microinverter_export_cutoff
+    register_type: holding
+    address: 178
+    mask: 0x03
+    on_value: 3
+    off_value: 2
+    icon: mdi:transmission-tower-off
+    entity_category: config
+
+  - type: switch
+    name: On Grid Always On
+    unique_id: on_grid_always_on
+    register_type: holding
+    address: 178
+    mask: 0xC0
+    on_value: 192
+    off_value: 128
+    icon: mdi:power-plug
+    entity_category: config
+
+  # ------------------------------------------------------------- grid connection
+  - type: number
+    name: Grid Reconnect Time
+    unique_id: grid_reconnect_time
+    register_type: holding
+    address: 180
+    min: 10
+    max: 300
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    write_factor: 1
+    icon: mdi:timer-outline
+    entity_category: config
+
+  - type: number
+    name: Grid Frequency High Limit
+    unique_id: grid_hz_high
+    register_type: holding
+    address: 187
+    min: 45
+    max: 65
+    step: 0.01
+    unit_of_measurement: Hz
+    mode: box
+    write_factor: 100
+    icon: mdi:sine-wave
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Grid Frequency Low Limit
+    unique_id: grid_hz_low
+    register_type: holding
+    address: 188
+    min: 45
+    max: 65
+    step: 0.01
+    unit_of_measurement: Hz
+    mode: box
+    write_factor: 100
+    icon: mdi:sine-wave
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: AC Couple Frequency High
+    unique_id: ac_couple_freq_high
+    register_type: holding
+    address: 131
+    min: 50
+    max: 65
+    step: 0.01
+    unit_of_measurement: Hz
+    mode: box
+    write_factor: 100
+    icon: mdi:sine-wave
     entity_category: config
     enabled_default: false
 
