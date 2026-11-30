@@ -248,7 +248,7 @@ IP adresu měniče najdete v seznamu klientů DHCP na routeru; doporučuje se na
 
 ### Entity a ovládání
 
-Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátěž, teploty, denní i celková energie) a ovládací prvky (režim práce, prodej do sítě, nabíjení ze sítě/generátoru, limity proudu a SOC baterie, maximální prodejní výkon, programování podle času – TOU). Některé entity jsou ve výchozím stavu **vypnuté** (PV3/PV4, detaily po fázích) — zapnete je v nastavení dané entity.
+Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátěž, teploty, denní i celková energie) a ovládací prvky (režim práce, prodej do sítě, nabíjení ze sítě/generátoru, Energy Pattern, limity proudu a SOC baterie, napětí baterie, start nabíjení ze sítě a z generátoru, Smart Load, peak shaving, maximální prodejní výkon, programování podle času – TOU). Některé entity jsou ve výchozím stavu **vypnuté** (PV3/PV4, detaily po fázích) — zapnete je v nastavení dané entity.
 
 **TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Monday … Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU Time**), limit výkonu baterie (**TOU Power**), cílovou úroveň baterie (**TOU Voltage** nebo **TOU SOC**) a povolený zdroj nabíjení (**TOU Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU Voltage, `Capacity (SOC)` → TOU SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
 
