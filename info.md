@@ -2,6 +2,8 @@
 
 🇬🇧 [English](#english) · 🇨🇿 [Česky](#česky)
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/developer089)
+
 ## English
 
 Local Home Assistant integration for **Deye three-phase hybrid inverters** — SUN-\*K-SG04LP3 / SG05LP3 family, including the **SUN-12K-SG05LP3**. It talks to the inverter directly over **Modbus TCP**, either through the Deye WiFi/LAN logger (default port **8899**) or an RS485-to-TCP gateway (port **502**). No cloud, no SolarMAN account.
@@ -33,6 +35,10 @@ Rarely used entities (PV3/PV4, per-phase detail, grid protection limits) ship **
 
 > Controls write directly to the inverter's settings. The integration does not know your battery's safe limits — check a value before you change it.
 
+### Support
+
+This integration is free and open source. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/developer089) — entirely optional.
+
 ## Česky
 
 Lokální integrace Home Assistantu pro **třífázové hybridní střídače Deye** — řada SUN-\*K-SG04LP3 / SG05LP3 včetně **SUN-12K-SG05LP3**. Se střídačem komunikuje přímo přes **Modbus TCP**, buď přes WiFi/LAN logger Deye (výchozí port **8899**), nebo přes převodník RS485-TCP (port **502**). Bez cloudu a bez účtu SolarMAN.
@@ -63,6 +69,10 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 > Střídač přijímá jen **jedno Modbus spojení najednou**, takže integrace koliduje s cloudovým logováním SolarMAN a s dalšími Modbus klienty na stejném portu.
 
 > Ovládací prvky zapisují přímo do nastavení střídače. Integrace nezná bezpečné meze vaší baterie — hodnotu si před změnou zkontrolujte.
+
+### Podpora
+
+Integrace je zdarma a s otevřeným kódem. Pokud vám ušetřila čas, můžete mi [koupit kávu](https://buymeacoffee.com/developer089) — je to zcela dobrovolné.
 
 ---
 
