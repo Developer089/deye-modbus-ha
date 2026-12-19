@@ -160,6 +160,7 @@ The register layout comes from public sources: Deye's Modbus protocol for single
 | Number (charging) | Grid Charge Start Voltage / SOC, Generator Charge Start Voltage / SOC, Generator Charge Current, Generator Max Run Time / Cooling Time / Min Solar Power |
 | Number (other) | Zero Export Power, Smart Load On / Off Voltage and SOC, Grid / Generator Peak Shaving Power, Grid Reconnect Time, Grid Frequency High/Low limits, AC Couple Frequency High |
 | Time-of-use | Master switch + weekday switches, and 6 slots × Time / End / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid+Generator) |
+| Remote control (three-phase, disabled by default) | Remote Mode, Remote Mode Watchdog Time, Remote Power / Battery / AC Power Control Mode, Remote Battery Power, Remote Battery SOC, Remote Output Power (registers 1100–1111, protocol V105.4) — see [Remote control](#remote-control-registers-11001111) |
 
 ### Time of use (TOU)
 
@@ -175,6 +176,20 @@ The entities mirror the *Time of Use* table on the inverter screen:
 **Gaps between slots.** The six slots always cover the whole day, so a "break" is a slot of its own. To make slot N do nothing special, set *TOU N Charge Source* to `Off` and *TOU N SOC* (or *TOU N Voltage*) to your *Battery Low SOC* level: the battery then behaves as it would without time of use.
 
 There are no separate charge / discharge power registers on these inverters: charging is capped by *Battery Max Charge Current* and *Grid Charge Current*, discharging by *TOU N Power* and *Battery Max Discharge Current*.
+
+### Remote control (registers 1100–1111)
+
+For driving a three-phase inverter from an external controller, protocol V105.4. Remote mode **overrides work mode and time of use** with the setpoints you write, so all eight entities are **disabled by default**. The registers are only polled while at least one of the entities is enabled.
+
+Write the registers in this order:
+
+1. **Remote Mode** (register 1100) — select a mode to switch remote control on.
+2. **Remote Mode Watchdog Time** (register 1101, 10–18000 s) — write it right after that; the watchdog then counts down. Keep writing it from your automation. It is the safety net for when Home Assistant stops writing, so do not leave remote mode on without it.
+3. Set the control modes (1104–1106) and setpoints. *Remote Battery Power* (1109), *Remote Battery SOC* (1110) and *Remote Output Power* (1111) are entered in % and sent in steps of 0.1 % (90 % is written as 900).
+
+To hand control back to the inverter, set **Remote Mode** to `Off`.
+
+Tested by the contributor, [@mk-devs](https://github.com/mk-devs), on a SUN-12K-SG05LP3-EU-SM2 with firmware MAIN 2107-1175-1809 and HMI 1001-C05F. Other models and older firmware may not have these registers.
 
 > **Disabled-by-default entities.** To keep the device tidy, some entities ship disabled: PV3/PV4, per-phase inverter/load detail, generator/backup, grid protection limits and a few rarely changed battery parameters. Enable any of them under the device's **Entities** list → open the entity → **Settings** → toggle *Enabled*.
 
@@ -299,6 +314,8 @@ Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátě
 **TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Day 1 Monday … TOU Day 7 Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU N Time**), konec (**TOU N End**), limit výkonu baterie (**TOU N Power**), cílovou úroveň baterie (**TOU N Voltage** nebo **TOU N SOC**) a povolený zdroj nabíjení (**TOU N Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
 
 **Konec pásma (TOU N End):** měnič konec pásma neukládá — pásmo končí tam, kde začíná další. *TOU N End* je proto **stejný registr jako TOU N+1 Time**: nastavení *TOU 1 End* na 06:00 posune začátek pásma 2 na 06:00 (*TOU 6 End* posune začátek pásma 1). Mezera mezi pásmy je samostatné pásmo: nastavte mu *Charge Source* na `Off` a *SOC* (nebo *Voltage*) na úroveň *Battery Low SOC*.
+
+**Dálkové řízení (registry 1100–1111):** pro řízení třífázového měniče z externího regulátoru, protokol V105.4. Dálkový režim **má přednost před pracovním režimem i TOU**, proto je všech osm entit ve výchozím stavu **vypnutých**; registry se čtou jen tehdy, když je aspoň jedna z nich zapnutá. Pořadí zápisu: nejdřív zapněte **Remote Mode** (1100), hned potom zapište **Remote Mode Watchdog Time** (1101, 10–18000 s) — watchdog pak začne odpočítávat — a nakonec nastavte režimy řízení (1104–1106) a žádané hodnoty (1109–1111; zadávají se v %, posílají se po 0,1 %, tedy 90 % = 900). Watchdog z automatizace pravidelně obnovujte a nenechávejte dálkový režim zapnutý bez něj. Řízení vrátíte měniči volbou `Off` v **Remote Mode**. Vyzkoušel autor příspěvku [@mk-devs](https://github.com/mk-devs) na SUN-12K-SG05LP3-EU-SM2 s firmwarem MAIN 2107-1175-1809 a HMI 1001-C05F; jiné modely a starší firmware tyto registry mít nemusí.
 
 **Modely:** SUN-5/6/8/10/12/15K-SG05LP3 sdílejí mapu registrů; model určuje jen horní meze některých ovládacích prvků podle datasheetu (proud baterie 120/135/190/210/240/280 A, u 15K vyšší limity výkonu). Model lze později změnit v **Nastavení ▸ Zařízení a služby ▸ Deye Modbus ▸ Konfigurovat**; ID entit se nemění.
 

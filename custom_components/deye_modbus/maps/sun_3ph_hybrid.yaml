@@ -2066,89 +2066,101 @@ controls:
       - label: 'Grid + Generator'
         value: 3
 
-
+  # ------------------------------------------------------------- remote control (protocol V105.4, registers 1100+)
+  # Remote mode overrides the inverter's own schedule (work mode, TOU) with the
+  # setpoints below. Write order: enable remote mode (1100) first, then write
+  # the watchdog (1101), which starts counting down from there. Confirmed on a
+  # SUN-12K-SG05LP3-EU-SM2, MAIN 2107-1175-1809, HMI 1001-C05F.
+  # All of these are disabled by default; enable them only if you drive the
+  # inverter from an external controller. ``optional``: older firmware may not
+  # have these registers, so they are only polled while their entity is enabled.
   - type: select
     name: Remote Mode
     unique_id: remote_mode
     register_type: holding
     address: 1100
+    icon: mdi:remote
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
     options:
       - label: 'Off'
         value: 0
-      - label: enable remote mode1
+      - label: 'Mode 1'
         value: 1
-      - label: enable remote mode2
+      - label: 'Mode 2'
         value: 2
-      - label: enable remote mode3
+      - label: 'Mode 3'
         value: 3
 
   - type: number
-    name: Remote mode watchdog time
+    name: Remote Mode Watchdog Time
     unique_id: remote_mode_watchdog_time
     register_type: holding
     address: 1101
     min: 10
-    max: 0xFFFF
+    max: 18000
     step: 1
-    unit_of_measurement: 's'
+    unit_of_measurement: s
     mode: box
     write_factor: 1
+    icon: mdi:timer-outline
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
 
   - type: select
-    name: Remote Inverter output power control mode
+    name: Remote Power Control Mode
     unique_id: remote_inverter_output_power_control_mode
     register_type: holding
     address: 1104
+    icon: mdi:tune-variant
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
     options:
-      - label: AC side
+      - label: 'AC Side'
         value: 0
-      - label: battery side
+      - label: 'Battery Side'
         value: 1
-      - label: grid side
+      - label: 'Grid Side'
         value: 2
 
   - type: select
-    name: Remote Battery control mode
+    name: Remote Battery Control Mode
     unique_id: remote_battery_control_mode
     register_type: holding
     address: 1105
+    icon: mdi:battery-sync
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
     options:
-      - label: Voltage
-        value: 0
-      - label: Current
-        value: 1
-      - label: Power
+      - label: 'Power'
         value: 2
-      - label: SoC
+      - label: 'SOC'
         value: 3
-      - label: Voltage Current
+      - label: 'Voltage + Current'
         value: 4
-      - label: Power SoC
+      - label: 'Power + SOC'
         value: 5
 
   - type: select
-    name: Remote AC power control mode
+    name: Remote AC Power Control Mode
     unique_id: remote_ac_power_control_mode
     register_type: holding
     address: 1106
+    icon: mdi:sine-wave
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
     options:
-      - label: Three phase together
+      - label: 'Three Phases Together'
         value: 0
-      - label: each phase independently
-        value: 1
 
+  # Positive = discharge, negative = charge; % of rated power, raw 0.1 %.
   - type: number
-    name: Remote Battery constant power
+    name: Remote Battery Power
     unique_id: remote_battery_constant_power
     register_type: holding
     address: 1109
@@ -2159,26 +2171,31 @@ controls:
     unit_of_measurement: '%'
     mode: box
     write_factor: 10
+    icon: mdi:battery-charging-outline
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
 
+  # Raw 0.1 % (900 = 90.0 %), confirmed on the inverter.
   - type: number
-    name: Remote Battery SoC
+    name: Remote Battery SOC
     unique_id: remote_battery_soc
     register_type: holding
     address: 1110
     min: 0
     max: 100
     step: 1
-    signed: true
     unit_of_measurement: '%'
     mode: box
-    write_factor: 1
+    write_factor: 10
+    icon: mdi:battery-heart-variant
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
 
+  # Positive = export, negative = import; % of rated power, raw 0.1 %.
   - type: number
-    name: Remote Setting INV output power 3phase
+    name: Remote Output Power
     unique_id: remote_setting_inv_output_power_3phase
     register_type: holding
     address: 1111
@@ -2189,5 +2206,7 @@ controls:
     unit_of_measurement: '%'
     mode: box
     write_factor: 10
+    icon: mdi:transmission-tower
     entity_category: config
-    enabled_default: true
+    enabled_default: false
+    optional: true
