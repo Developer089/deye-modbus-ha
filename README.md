@@ -5,8 +5,15 @@ Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/developer089)
+[![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)
 
 > This is a **custom repository**. It is not (yet) in the default catalog, so you add it by link — see [Installation](#installation).
+
+## Smarter control with SolarML (pilot program)
+
+SolarML is an add-on for Home Assistant that plans and controls your battery, inverter, EV charger and water heating from the PV forecast, your household consumption and electricity prices. For Deye three-phase low-voltage hybrids (SG04LP3 family) it currently talks to the inverter over its own Modbus connection, not through this integration's entities: it plans charging from the grid, holding the battery and selling through the inverter's time-of-use table. Reading is verified on a real inverter; control is still being validated. This integration stays fully usable without SolarML.
+
+We're looking for pilot testers with Deye inverters. **[Join the pilot →](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)**
 
 ---
 
