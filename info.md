@@ -13,7 +13,7 @@ Local Home Assistant integration for **Deye three-phase hybrid inverters** — S
 - **100% local** — nothing leaves your network, and it keeps working without internet.
 - **Sensors:** PV strings, battery (SOC, voltage, power, temperature), grid import/export, per-phase grid/inverter/load, temperatures, plus daily and lifetime energy counters ready for the Energy dashboard.
 - **Controls that mirror the inverter's setup screens:** work mode, energy pattern, solar sell, max sell / max solar power, battery charge and discharge currents, battery voltage and SOC limits, grid and generator charging, smart load, peak shaving.
-- **Time of use:** master switch, weekdays, and 6 slots with start time, power, target voltage / SOC and charge source.
+- **Time of use:** master switch, weekdays, and 6 slots with start and end time, power, target voltage / SOC and charge source.
 - **Guided setup:** pick the model, enter host, port, unit ID and scan interval. Transport (Modbus TCP or RTU-over-TCP), address offset and write mode are in the options.
 - **Services** `write_register`, `write_registers` and `write_u32` for anything the entities do not cover.
 
@@ -21,8 +21,8 @@ Rarely used entities (PV3/PV4, per-phase detail, grid protection limits) ship **
 
 ### Supported models
 
-- Deye SUN-12K-SG05LP3 (3-phase hybrid)
-- Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid)
+- Deye SUN-5K / 6K / 8K / 10K / 12K / 15K-SG05LP3 (3-phase hybrid)
+- Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid)
 
 ### Quick start
@@ -48,7 +48,7 @@ Lokální integrace Home Assistantu pro **třífázové hybridní střídače De
 - **100% lokální provoz** — žádná data neopouštějí vaši síť a vše funguje i bez internetu.
 - **Senzory:** FV stringy, baterie (SOC, napětí, výkon, teplota), odběr a dodávka do sítě, hodnoty po fázích pro síť, střídač i zátěž, teploty a denní i celkové čítače energie připravené pro panel Energie.
 - **Ovládání odpovídající obrazovkám nastavení střídače:** pracovní režim, Energy Pattern, prodej do sítě, maximální prodejní a solární výkon, nabíjecí a vybíjecí proud baterie, napěťové a SOC meze baterie, nabíjení ze sítě a z generátoru, Smart Load, peak shaving.
-- **Time of Use:** hlavní přepínač, dny v týdnu a 6 slotů se začátkem, výkonem, cílovým napětím / SOC a zdrojem nabíjení.
+- **Time of Use:** hlavní přepínač, dny v týdnu a 6 slotů se začátkem a koncem, výkonem, cílovým napětím / SOC a zdrojem nabíjení.
 - **Průvodce nastavením:** vyberete model a zadáte adresu, port, ID jednotky a interval čtení. Typ přenosu (Modbus TCP nebo RTU-over-TCP), posun adres a režim zápisu jsou v možnostech integrace.
 - **Služby** `write_register`, `write_registers` a `write_u32` pro vše, co entity nepokrývají.
 
@@ -56,8 +56,8 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 
 ### Podporované modely
 
-- Deye SUN-12K-SG05LP3 (třífázový hybridní)
-- Deye SUN-5/6/8/10/12K-SG05LP3 (třífázový hybridní)
+- Deye SUN-5K / 6K / 8K / 10K / 12K / 15K-SG05LP3 (třífázový hybridní)
+- Deye SUN-5/6/8/10/12K-SG05LP3 (třífázový hybridní, obecný)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (třífázový hybridní)
 
 ### Rychlý start

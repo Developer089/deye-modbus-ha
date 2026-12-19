@@ -23,6 +23,7 @@
       "init": {
         "title": "Možnosti",
         "data": {
+          "model": "Model střídače (mění jen limity ovládacích prvků a model zařízení)",
           "scan_interval": "Interval čtení (s)",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Adresní offset",

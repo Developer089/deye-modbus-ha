@@ -5,23 +5,81 @@ map that ships inside ``maps/`` and to device metadata shown in Home Assistant.
 
 Adding a new inverter is a matter of dropping a new ``maps/<file>.yaml`` and
 registering it here - no code changes required.
+
+Models that share a register map can still differ in their ratings. The
+optional ``limits`` entry overrides the ``max`` of individual number controls
+(keyed by the control's ``unique_id``) so the sliders and boxes match the
+inverter's datasheet. Entity IDs never depend on the model.
+
+This module must not import Home Assistant: the tests load it on its own.
 """
 from __future__ import annotations
-from typing import Final
+from typing import Any, Final
 
 # Three-phase low-voltage hybrid protocol (device type 0x0500).
 # The SUN-*K-SG04LP3 / SG05LP3 families share the same Modbus register map.
 _THREE_PHASE_MAP: Final = "sun_3ph_hybrid.yaml"
 
-MODELS: Final[dict[str, dict[str, str]]] = {
-    "sun12k_sg05lp3": {
-        "label": "Deye SUN-12K-SG05LP3 (3-phase hybrid)",
+# Number controls that hold a battery current (A).
+_BATTERY_CURRENT_CONTROLS: Final = (
+    "batt_max_charge_current",
+    "batt_max_discharge_current",
+    "grid_charge_current",
+    "gen_charge_current",
+)
+
+# Number controls that hold an AC-side power (W).
+_AC_POWER_CONTROLS: Final = (
+    "max_grid_output_power",
+    "grid_peak_shaving_power",
+    "gen_peak_shaving_power",
+    "gen_min_solar_power",
+    *(f"tou_power_{slot}" for slot in range(1, 7)),
+)
+
+# Register 340 ("Max Solar Power") is a PV-side power (W).
+_PV_POWER_CONTROL: Final = "max_sell_power"
+
+
+def _sg05lp3_limits(current_a: int, ac_power_w: int | None = None, pv_power_w: int | None = None) -> dict[str, float]:
+    """Build the control limits for one SUN-*K-SG05LP3-EU-SM2 model.
+
+    ``current_a`` is the datasheet's max battery charge/discharge current.
+    The power limits are only given where the shared map's 16000 W ceiling is
+    too low; the smaller models keep that ceiling.
+    """
+    limits: dict[str, float] = {uid: current_a for uid in _BATTERY_CURRENT_CONTROLS}
+    if ac_power_w is not None:
+        limits.update({uid: ac_power_w for uid in _AC_POWER_CONTROLS})
+    if pv_power_w is not None:
+        limits[_PV_POWER_CONTROL] = pv_power_w
+    return limits
+
+
+def _sg05lp3(size: str, limits: dict[str, float]) -> dict[str, Any]:
+    return {
+        "label": f"Deye SUN-{size}-SG05LP3 (3-phase hybrid)",
         "map": _THREE_PHASE_MAP,
         "manufacturer": "Deye",
-        "model": "SUN-12K-SG05LP3",
-    },
+        "model": f"SUN-{size}-SG05LP3",
+        "limits": limits,
+    }
+
+
+# Battery currents from the Deye SUN-3..12K-SG05LP3-EU-SM2 and
+# SUN-14..20K-SG05LP3-EU-SM2 datasheets (charge and discharge are equal).
+# The 15K takes 24 kW of PV and up to 25 A per phase from the grid
+# (25 A x 3 x 230 V = 17.25 kW), so its power ceilings are raised.
+MODELS: Final[dict[str, dict[str, Any]]] = {
+    "sun5k_sg05lp3": _sg05lp3("5K", _sg05lp3_limits(120)),
+    "sun6k_sg05lp3": _sg05lp3("6K", _sg05lp3_limits(135)),
+    "sun8k_sg05lp3": _sg05lp3("8K", _sg05lp3_limits(190)),
+    "sun10k_sg05lp3": _sg05lp3("10K", _sg05lp3_limits(210)),
+    # The default; existing installs store this key, so it must not change.
+    "sun12k_sg05lp3": _sg05lp3("12K", _sg05lp3_limits(240)),
+    "sun15k_sg05lp3": _sg05lp3("15K", _sg05lp3_limits(280, ac_power_w=18000, pv_power_w=24000)),
     "sun_sg05lp3_3ph": {
-        "label": "Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid)",
+        "label": "Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic)",
         "map": _THREE_PHASE_MAP,
         "manufacturer": "Deye",
         "model": "SUN-xxK-SG05LP3",
@@ -42,6 +100,24 @@ def model_options() -> dict[str, str]:
     return {key: cfg["label"] for key, cfg in MODELS.items()}
 
 
-def get_model(key: str | None) -> dict[str, str]:
+def get_model(key: str | None) -> dict[str, Any]:
     """Return the model config, falling back to the default model."""
     return MODELS.get(key or DEFAULT_MODEL, MODELS[DEFAULT_MODEL])
+
+
+def apply_model_limits(controls: list[dict[str, Any]], key: str | None) -> list[dict[str, Any]]:
+    """Return the controls with the model's ``max`` overrides applied.
+
+    The input list and its dicts are left untouched; only controls that get a
+    new limit are copied.
+    """
+    limits = get_model(key).get("limits") or {}
+    if not limits:
+        return list(controls)
+    result: list[dict[str, Any]] = []
+    for control in controls:
+        new_max = limits.get(control.get("unique_id"))
+        if new_max is not None and control.get("type") in ("number", "number32"):
+            control = {**control, "max": new_max}
+        result.append(control)
+    return result
