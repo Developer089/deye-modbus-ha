@@ -6,7 +6,7 @@
 
 ## English
 
-Local Home Assistant integration for **Deye three-phase hybrid inverters** — SUN-\*K-SG04LP3 / SG05LP3 family, including the **SUN-12K-SG05LP3**. It talks to the inverter directly over **Modbus TCP**, either through the Deye WiFi/LAN logger (default port **8899**) or an RS485-to-TCP gateway (port **502**). No cloud, no SolarMAN account.
+Local Home Assistant integration for **Deye three-phase hybrid inverters** — SUN-\*K-SG04LP3 / SG05LP3 family, including the **SUN-12K-SG05LP3**, plus **experimental** support for single-phase hybrids (SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks to the inverter directly over **Modbus TCP**, either through the Deye WiFi/LAN logger (default port **8899**) or an RS485-to-TCP gateway (port **502**). No cloud, no SolarMAN account.
 
 ### What you get
 
@@ -24,6 +24,7 @@ Rarely used entities (PV3/PV4, per-phase detail, grid protection limits) ship **
 - Deye SUN-5K / 6K / 8K / 10K / 12K / 15K-SG05LP3 (3-phase hybrid)
 - Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid)
+- Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (1-phase hybrid) — **experimental**, not yet tested on a real inverter; all controls ship disabled. Feedback welcome.
 
 ### Quick start
 
@@ -41,7 +42,7 @@ This integration is free and open source. If it saves you time, you can [buy me 
 
 ## Česky
 
-Lokální integrace Home Assistantu pro **třífázové hybridní střídače Deye** — řada SUN-\*K-SG04LP3 / SG05LP3 včetně **SUN-12K-SG05LP3**. Se střídačem komunikuje přímo přes **Modbus TCP**, buď přes WiFi/LAN logger Deye (výchozí port **8899**), nebo přes převodník RS485-TCP (port **502**). Bez cloudu a bez účtu SolarMAN.
+Lokální integrace Home Assistantu pro **třífázové hybridní střídače Deye** — řada SUN-\*K-SG04LP3 / SG05LP3 včetně **SUN-12K-SG05LP3**, a **experimentálně** pro jednofázové hybridy (SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Se střídačem komunikuje přímo přes **Modbus TCP**, buď přes WiFi/LAN logger Deye (výchozí port **8899**), nebo přes převodník RS485-TCP (port **502**). Bez cloudu a bez účtu SolarMAN.
 
 ### Co získáte
 
@@ -59,6 +60,7 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 - Deye SUN-5K / 6K / 8K / 10K / 12K / 15K-SG05LP3 (třífázový hybridní)
 - Deye SUN-5/6/8/10/12K-SG05LP3 (třífázový hybridní, obecný)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (třífázový hybridní)
+- Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (jednofázový hybridní) — **experimentální**, zatím nevyzkoušeno na skutečném měniči; všechny ovládací prvky jsou ve výchozím stavu vypnuté. Prosíme o zpětnou vazbu.
 
 ### Rychlý start
 

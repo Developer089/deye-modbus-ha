@@ -20,6 +20,10 @@ from typing import Any, Final
 # The SUN-*K-SG04LP3 / SG05LP3 families share the same Modbus register map.
 _THREE_PHASE_MAP: Final = "sun_3ph_hybrid.yaml"
 
+# Single-phase low-voltage hybrid protocol (device type 0x0003), shared by the
+# SUN-*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 families.
+_SINGLE_PHASE_MAP: Final = "sun_1ph_hybrid.yaml"
+
 # Number controls that hold a battery current (A).
 _BATTERY_CURRENT_CONTROLS: Final = (
     "batt_max_charge_current",
@@ -89,6 +93,32 @@ MODELS: Final[dict[str, dict[str, Any]]] = {
         "map": _THREE_PHASE_MAP,
         "manufacturer": "Deye",
         "model": "SUN-xxK-SG04LP3",
+    },
+    # Single-phase low-voltage hybrids (device type 0x0003) use a different
+    # register layout. Experimental: not yet verified on a real inverter.
+    "sun_sg05lp1_1ph": {
+        "label": "Deye SUN-xK-SG05LP1 (1-phase hybrid, experimental)",
+        "map": _SINGLE_PHASE_MAP,
+        "manufacturer": "Deye",
+        "model": "SUN-xK-SG05LP1",
+    },
+    "sun_sg04lp1_1ph": {
+        "label": "Deye SUN-xK-SG04LP1 (1-phase hybrid, experimental)",
+        "map": _SINGLE_PHASE_MAP,
+        "manufacturer": "Deye",
+        "model": "SUN-xK-SG04LP1",
+    },
+    "sun_sg03lp1_1ph": {
+        "label": "Deye SUN-xK-SG03LP1 (1-phase hybrid, experimental)",
+        "map": _SINGLE_PHASE_MAP,
+        "manufacturer": "Deye",
+        "model": "SUN-xK-SG03LP1",
+    },
+    "sun_sg01lp1_1ph": {
+        "label": "Deye SUN-xK-SG01LP1 (1-phase hybrid, experimental)",
+        "map": _SINGLE_PHASE_MAP,
+        "manufacturer": "Deye",
+        "model": "SUN-xK-SG01LP1",
     },
 }
 

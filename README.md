@@ -1,6 +1,6 @@
 # Deye Modbus for Home Assistant
 
-Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required.
+Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
@@ -83,6 +83,8 @@ Look in your router's DHCP client list for the logger (often named `Solarman*` /
 
 ## Supported models
 
+### Three-phase hybrids (LP3)
+
 All of these share the three-phase low-voltage hybrid protocol (device type `0x0500`) and the same register map:
 
 | Model key | Label | Max battery current |
@@ -96,11 +98,30 @@ All of these share the three-phase low-voltage hybrid protocol (device type `0x0
 | `sun_sg05lp3_3ph` | Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic) | 240 A |
 | `sun_sg04lp3_3ph` | Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid) | 240 A |
 
-All models use the same register map. The model only sets the upper limit of a few number controls, taken from the Deye SG05LP3-EU-SM2 datasheets: the battery charge / discharge, grid charge and generator charge currents, and for the 15K higher power ceilings (*Max Solar Power* up to 24000 W, the other power settings up to 18000 W; the other models keep 16000 W). The inverter enforces its own limits as well.
+All three-phase models use the same register map. The model only sets the upper limit of a few number controls, taken from the Deye SG05LP3-EU-SM2 datasheets: the battery charge / discharge, grid charge and generator charge currents, and for the 15K higher power ceilings (*Max Solar Power* up to 24000 W, the other power settings up to 18000 W; the other models keep 16000 W). The inverter enforces its own limits as well.
 
-You can change the model later under **Settings ▸ Devices & services ▸ Deye Modbus ▸ Configure**. Entity IDs do not change. If you set up a 15K with the 12K profile, switch it to the 15K there.
+You can change the model later under **Settings ▸ Devices & services ▸ Deye Modbus ▸ Configure**. Entity IDs do not change. If you set up a 15K with the 12K profile, switch it to the 15K there. Do not switch between a three-phase and a single-phase model: they read different registers.
 
 Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
+
+### Single-phase hybrids (LP1) — experimental, feedback welcome
+
+> ⚠️ **Experimental.** The single-phase map has not been tested on a real inverter by the maintainer yet. Please report what works and what does not in the [issue tracker](https://github.com/Developer089/deye-modbus-ha/issues) — a screenshot of the inverter's own screen next to the Home Assistant values helps a lot.
+
+| Model key | Label |
+|-----------|-------|
+| `sun_sg05lp1_1ph` | Deye SUN-xK-SG05LP1 (1-phase hybrid, experimental) |
+| `sun_sg04lp1_1ph` | Deye SUN-xK-SG04LP1 (1-phase hybrid, experimental) |
+| `sun_sg03lp1_1ph` | Deye SUN-xK-SG03LP1 (1-phase hybrid, experimental) |
+| `sun_sg01lp1_1ph` | Deye SUN-xK-SG01LP1 (1-phase hybrid, experimental) |
+
+Single-phase Deye hybrids (device type `0x0003`) use a **different register layout** from the three-phase ones, so they get their own map, `maps/sun_1ph_hybrid.yaml`:
+
+- **Sensors** (enabled): PV1/PV2, battery SOC / voltage / current / power / temperature, grid voltage / frequency / power, inverter power, load power, DC and AC temperatures, daily and lifetime energy counters for the Energy dashboard. PV3/PV4, grid CT / current, inverter detail, generator power and environment temperature are available but disabled by default.
+- **Controls**: work mode, energy pattern, solar sell, max sell / max solar power, zero export power, battery currents, SOC and voltage limits, grid charging, and time of use (master switch, weekdays, 6 slots with time / end / power / voltage / SOC / charge source). Same names as on the three-phase map, but different registers (e.g. TOU slots live in 250–279 instead of 148–177). The four LP1 choices cover whole families, so they keep the map's own limits (battery currents up to 240 A, powers up to 16000 W); the inverter enforces its own rating.
+- **Every control is disabled by default.** Enable only the ones you need, and compare their value with the inverter's screen before changing anything.
+
+The register layout comes from public sources: Deye's Modbus protocol for single-phase hybrids (V118, as referenced by [ha-solarman](https://github.com/davidrapan/ha-solarman)), the single-phase definitions of [kellerza/sunsynk](https://github.com/kellerza/sunsynk), and a community fork of this integration that already reads LP1 inverters.
 
 ---
 
@@ -221,13 +242,14 @@ This integration is free and open source. If it saves you time, you can [buy me 
 
 - Architecture modeled on a **Growatt Modbus** Home Assistant integration (coordinator + YAML-driven register map pattern).
 - Register map derived from **Deye's official Modbus protocol documentation** for the three-phase energy-storage (hybrid) inverters.
+- Single-phase map cross-checked against [kellerza/sunsynk](https://github.com/kellerza/sunsynk), [ha-solarman](https://github.com/davidrapan/ha-solarman) and a community fork of this integration.
 - Built on [`pymodbus`](https://github.com/pymodbus-dev/pymodbus).
 
 ---
 
 ## Česky
 
-**Deye Modbus pro Home Assistant** je lokální integrace pro **třífázové hybridní měniče Deye** (řada SUN-\*K-SG04LP3 / SG05LP3, včetně SUN-12K-SG05LP3). Komunikuje přímo přes Modbus TCP s WiFi/LAN loggerem měniče (výchozí port **8899**) nebo s převodníkem RS485↔TCP (obvykle port **502**). Nepotřebuje cloud ani účet SolarMAN — vše probíhá ve vaší síti.
+**Deye Modbus pro Home Assistant** je lokální integrace pro **třífázové hybridní měniče Deye** (řada SUN-\*K-SG04LP3 / SG05LP3, včetně SUN-12K-SG05LP3), **experimentálně** i pro jednofázové hybridy (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Komunikuje přímo přes Modbus TCP s WiFi/LAN loggerem měniče (výchozí port **8899**) nebo s převodníkem RS485↔TCP (obvykle port **502**). Nepotřebuje cloud ani účet SolarMAN — vše probíhá ve vaší síti.
 
 ### Instalace přes Marketplace (Home Assistant 2026.11 a novější)
 
@@ -272,6 +294,10 @@ Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátě
 **Konec pásma (TOU N End):** měnič konec pásma neukládá — pásmo končí tam, kde začíná další. *TOU N End* je proto **stejný registr jako TOU N+1 Time**: nastavení *TOU 1 End* na 06:00 posune začátek pásma 2 na 06:00 (*TOU 6 End* posune začátek pásma 1). Mezera mezi pásmy je samostatné pásmo: nastavte mu *Charge Source* na `Off` a *SOC* (nebo *Voltage*) na úroveň *Battery Low SOC*.
 
 **Modely:** SUN-5/6/8/10/12/15K-SG05LP3 sdílejí mapu registrů; model určuje jen horní meze některých ovládacích prvků podle datasheetu (proud baterie 120/135/190/210/240/280 A, u 15K vyšší limity výkonu). Model lze později změnit v **Nastavení ▸ Zařízení a služby ▸ Deye Modbus ▸ Konfigurovat**; ID entit se nemění.
+
+### Jednofázové měniče (LP1) — experimentální
+
+Mapa pro jednofázové hybridy (`sun_1ph_hybrid.yaml`) je **experimentální**: autor ji zatím nevyzkoušel na skutečném měniči, **prosíme o zpětnou vazbu** v [issues](https://github.com/Developer089/deye-modbus-ha/issues). Jednofázové měniče mají jiné rozložení registrů než třífázové (např. TOU sloty jsou v registrech 250–279). Všechny ovládací prvky jsou proto ve výchozím stavu **vypnuté** — zapněte jen ty, které potřebujete, a před změnou porovnejte hodnotu s displejem měniče.
 
 ### Upozornění
 

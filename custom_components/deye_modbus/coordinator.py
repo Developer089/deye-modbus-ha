@@ -55,6 +55,7 @@ class RegisterDef:
     state_class: str | None = None
     signed: bool = False
     word_order: str = "high_low"             # 32-bit word order: high_low | low_high
+    high_address: int | None = None          # 32-bit value whose high word is not adjacent
     options: dict[int, str] | None = None    # enum mapping for sensors (0 -> "text")
     mask: int | None = None                  # bitmask applied to raw before sign/scale
     icon: str | None = None
@@ -163,6 +164,14 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             except Exception as err:  # noqa: BLE001
                 raise UpdateFailed(err) from err
 
+    @staticmethod
+    def _span_end(r: RegisterDef) -> int:
+        """One past the last register word ``r`` needs."""
+        end = r.address + r.count
+        if r.high_address is not None:
+            end = max(end, int(r.high_address) + 1)
+        return end
+
     async def _read_grouped(self, regs: list[RegisterDef], out: dict[str, Any], fn):
         regs = sorted(regs, key=lambda r: r.address)
         GAP = 8          # merge registers within this many words into one read
@@ -170,15 +179,16 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         start = end = None
         acc: list[RegisterDef] = []
         for r in regs:
+            r_end = self._span_end(r)
             if start is None:
-                start, end, acc = r.address, r.address + r.count, [r]
+                start, end, acc = r.address, r_end, [r]
                 continue
-            if r.address <= end + GAP and (r.address + r.count - start) <= MAX_WORDS:
-                end = max(end, r.address + r.count)
+            if r.address <= end + GAP and (r_end - start) <= MAX_WORDS:
+                end = max(end, r_end)
                 acc.append(r)
             else:
                 await self._read_window(fn, out, start, end, acc)
-                start, end, acc = r.address, r.address + r.count, [r]
+                start, end, acc = r.address, r_end, [r]
         if start is not None:
             await self._read_window(fn, out, start, end, acc)
 
@@ -203,7 +213,14 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 v -= 0x10000
             return (v - r.offset) * r.scale
         if r.count == 2:
-            if r.word_order == "low_high":
+            if r.high_address is not None:
+                # Low word at ``address``, high word elsewhere (single-phase
+                # grid import total: 78 low, 80 high, 79 is grid frequency).
+                hi_off = int(r.high_address) - start
+                if not 0 <= hi_off < len(raw):
+                    return None
+                chunk = [raw[off], raw[hi_off]]
+            if r.word_order == "low_high" or r.high_address is not None:
                 low, high = chunk[0], chunk[1]
             else:
                 high, low = chunk[0], chunk[1]
