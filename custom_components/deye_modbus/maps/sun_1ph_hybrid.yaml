@@ -1,0 +1,1410 @@
+# =====================================================================
+# Deye single-phase low-voltage hybrid inverter register map  (EXPERIMENTAL)
+# Device type 0x0003 - SUN-*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 family
+# (and rebadged Sunsynk single-phase hybrids)
+#
+# Not yet verified on a real inverter by the maintainer - feedback welcome.
+# The register layout differs from the three-phase map: live values sit in
+# 59-200 and the settings in 200-330, all read with function code 0x03.
+#
+# Sources (all public):
+#   * Deye "Modbus protocol" V118 for single-phase hybrids, as referenced by
+#     ha-solarman's deye_hybrid.yaml (davidrapan/ha-solarman)
+#   * kellerza/sunsynk  src/sunsynk/definitions/single_phase.py
+#   * a community fork of this integration that reads LP1 inverters
+#     (keeepcool/deye-modbus-ha, sun_1ph_hybrid.yaml)
+#
+# Decoding notes:
+#   * count: 2 + word_order: low_high -> 32-bit counter, low word first
+#   * high_address                    -> 32-bit counter whose high word is not
+#                                        adjacent (grid import: 78 low, 80 high)
+#   * temperatures                    -> offset 1000, scale 0.1
+#   * signed: true                    -> two's-complement S16
+#
+# Every writable control ships DISABLED by default: enable only what you
+# need and check each value against the inverter's own screen first.
+# =====================================================================
+
+sensors:
+
+  # ------------------------------------------------------------ status
+  - name: Run State
+    unique_id: run_state
+    register_type: holding
+    address: 59
+    count: 1
+    options:
+      0: standby
+      1: self-check
+      2: normal
+      3: alarm
+      4: fault
+
+  - name: Grid Relay
+    unique_id: grid_relay
+    register_type: holding
+    address: 194
+    count: 1
+    icon: mdi:transmission-tower
+    entity_category: diagnostic
+    options:
+      0: open
+      1: closed
+    enabled_default: false
+
+  # ------------------------------------------------------------ PV input
+  - name: PV1 Voltage
+    unique_id: pv1_voltage
+    register_type: holding
+    address: 109
+    count: 1
+    scale: 0.1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: PV1 Current
+    unique_id: pv1_current
+    register_type: holding
+    address: 110
+    count: 1
+    scale: 0.1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+
+  - name: PV1 Power
+    unique_id: pv1_power
+    register_type: holding
+    address: 186
+    count: 1
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: PV2 Voltage
+    unique_id: pv2_voltage
+    register_type: holding
+    address: 111
+    count: 1
+    scale: 0.1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: PV2 Current
+    unique_id: pv2_current
+    register_type: holding
+    address: 112
+    count: 1
+    scale: 0.1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+
+  - name: PV2 Power
+    unique_id: pv2_power
+    register_type: holding
+    address: 187
+    count: 1
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: PV3 Voltage
+    unique_id: pv3_voltage
+    register_type: holding
+    address: 113
+    count: 1
+    scale: 0.1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  - name: PV3 Current
+    unique_id: pv3_current
+    register_type: holding
+    address: 114
+    count: 1
+    scale: 0.1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    enabled_default: false
+
+  - name: PV3 Power
+    unique_id: pv3_power
+    register_type: holding
+    address: 188
+    count: 1
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    enabled_default: false
+
+  - name: PV4 Voltage
+    unique_id: pv4_voltage
+    register_type: holding
+    address: 115
+    count: 1
+    scale: 0.1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  - name: PV4 Current
+    unique_id: pv4_current
+    register_type: holding
+    address: 116
+    count: 1
+    scale: 0.1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    enabled_default: false
+
+  - name: PV4 Power
+    unique_id: pv4_power
+    register_type: holding
+    address: 189
+    count: 1
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------ battery
+  - name: Battery SOC
+    unique_id: battery_soc
+    register_type: holding
+    address: 184
+    count: 1
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+
+  - name: Battery Voltage
+    unique_id: battery_voltage
+    register_type: holding
+    address: 183
+    count: 1
+    scale: 0.01
+    precision: 2
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: Battery Current
+    unique_id: battery_current
+    register_type: holding
+    address: 191
+    count: 1
+    scale: 0.01
+    signed: true
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+
+  - name: Battery Power
+    unique_id: battery_power
+    register_type: holding
+    address: 190
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Battery Temperature
+    unique_id: battery_temperature
+    register_type: holding
+    address: 182
+    count: 1
+    scale: 0.1
+    offset: 1000
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  # ------------------------------------------------------------ grid (import +, export -)
+  - name: Grid Voltage
+    unique_id: grid_voltage
+    register_type: holding
+    address: 150
+    count: 1
+    scale: 0.1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: Grid Frequency
+    unique_id: grid_frequency
+    register_type: holding
+    address: 79
+    count: 1
+    scale: 0.01
+    precision: 2
+    unit_of_measurement: Hz
+    device_class: frequency
+    state_class: measurement
+
+  - name: Grid Power
+    unique_id: grid_power
+    register_type: holding
+    address: 169
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Grid CT Power
+    unique_id: grid_ct_power
+    register_type: holding
+    address: 172
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    enabled_default: false
+
+  - name: Grid Internal Power
+    unique_id: grid_internal_power
+    register_type: holding
+    address: 167
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    enabled_default: false
+
+  - name: Grid Current
+    unique_id: grid_current
+    register_type: holding
+    address: 160
+    count: 1
+    scale: 0.01
+    signed: true
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------ inverter output
+  - name: Inverter Power
+    unique_id: inverter_power
+    register_type: holding
+    address: 175
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Inverter Voltage
+    unique_id: inverter_voltage
+    register_type: holding
+    address: 154
+    count: 1
+    scale: 0.1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  - name: Inverter Current
+    unique_id: inverter_current
+    register_type: holding
+    address: 164
+    count: 1
+    scale: 0.01
+    signed: true
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    enabled_default: false
+
+  - name: Inverter Frequency
+    unique_id: inverter_frequency
+    register_type: holding
+    address: 193
+    count: 1
+    scale: 0.01
+    precision: 2
+    unit_of_measurement: Hz
+    device_class: frequency
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------ load (consumption)
+  - name: Load Power
+    unique_id: load_power
+    register_type: holding
+    address: 178
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Load Frequency
+    unique_id: load_frequency
+    register_type: holding
+    address: 192
+    count: 1
+    scale: 0.01
+    precision: 2
+    unit_of_measurement: Hz
+    device_class: frequency
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------ generator / AUX port
+  - name: Generator Power
+    unique_id: gen_power
+    register_type: holding
+    address: 166
+    count: 1
+    signed: true
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------ temperatures
+  - name: DC Temperature
+    unique_id: dc_temperature
+    register_type: holding
+    address: 90
+    count: 1
+    scale: 0.1
+    offset: 1000
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - name: AC Temperature
+    unique_id: ac_temperature
+    register_type: holding
+    address: 91
+    count: 1
+    scale: 0.1
+    offset: 1000
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+
+  - name: Environment Temperature
+    unique_id: environment_temperature
+    register_type: holding
+    address: 95
+    count: 1
+    scale: 0.1
+    offset: 1000
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------ daily energy
+  - name: PV Production Today
+    unique_id: pv_energy_today
+    register_type: holding
+    address: 108
+    count: 1
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Battery Charge Today
+    unique_id: battery_charge_today
+    register_type: holding
+    address: 70
+    count: 1
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Battery Discharge Today
+    unique_id: battery_discharge_today
+    register_type: holding
+    address: 71
+    count: 1
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Grid Import Today
+    unique_id: grid_import_today
+    register_type: holding
+    address: 76
+    count: 1
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Grid Export Today
+    unique_id: grid_export_today
+    register_type: holding
+    address: 77
+    count: 1
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Load Consumption Today
+    unique_id: load_energy_today
+    register_type: holding
+    address: 84
+    count: 1
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  # ------------------------------------------------------------ total energy (32-bit, low word first)
+  - name: PV Production Total
+    unique_id: pv_energy_total
+    register_type: holding
+    address: 96
+    count: 2
+    word_order: low_high
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Battery Charge Total
+    unique_id: battery_charge_total
+    register_type: holding
+    address: 72
+    count: 2
+    word_order: low_high
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Battery Discharge Total
+    unique_id: battery_discharge_total
+    register_type: holding
+    address: 74
+    count: 2
+    word_order: low_high
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  # High word of the grid import counter is 80 (79 is the grid frequency).
+  - name: Grid Import Total
+    unique_id: grid_import_total
+    register_type: holding
+    address: 78
+    count: 2
+    high_address: 80
+    word_order: low_high
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Grid Export Total
+    unique_id: grid_export_total
+    register_type: holding
+    address: 81
+    count: 2
+    word_order: low_high
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Load Consumption Total
+    unique_id: load_energy_total
+    register_type: holding
+    address: 85
+    count: 2
+    word_order: low_high
+    scale: 0.1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  # ------------------------------------------------------------ settings (read-only)
+  # Decides which time-of-use target applies: "Voltage" -> TOU N Voltage,
+  # "Capacity (SOC)" -> TOU N SOC.
+  - name: Battery Control Mode
+    unique_id: battery_control_mode
+    register_type: holding
+    address: 213
+    count: 1
+    icon: mdi:battery-heart-variant
+    entity_category: diagnostic
+    options:
+      0: Voltage
+      1: Capacity (SOC)
+      2: No battery
+
+# =====================================================================
+# Writable controls (holding registers 200-330). Written with FC16, the
+# integration's default. All of them ship disabled by default.
+# =====================================================================
+controls:
+
+  # ------------------------------------------------------------ work mode & export limits
+  - type: select
+    name: Work Mode
+    unique_id: work_mode
+    register_type: holding
+    address: 244
+    icon: mdi:home-lightning-bolt
+    options:
+      - label: 'Selling First'
+        value: 0
+      - label: 'Zero Export To Load'
+        value: 1
+      - label: 'Zero Export To CT'
+        value: 2
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: Energy Pattern
+    unique_id: energy_pattern
+    register_type: holding
+    address: 243
+    mask: 0x01
+    icon: mdi:source-branch
+    options:
+      - label: 'Battery First'
+        value: 0
+      - label: 'Load First'
+        value: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: Solar Sell (Export)
+    unique_id: solar_sell
+    register_type: holding
+    address: 247
+    mask: 0x01
+    icon: mdi:transmission-tower-export
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Max Sell Power
+    unique_id: max_sell_power
+    register_type: holding
+    address: 245
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Max Solar Power
+    unique_id: max_solar_power
+    register_type: holding
+    address: 53
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Zero Export Power
+    unique_id: zero_export_power
+    register_type: holding
+    address: 206
+    min: -200
+    max: 500
+    step: 1
+    signed: true
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    icon: mdi:transmission-tower
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ battery: currents and SOC limits (capacity mode)
+  - type: number
+    name: Battery Max Charge Current
+    unique_id: batt_max_charge_current
+    register_type: holding
+    address: 210
+    min: 0
+    max: 240
+    step: 1
+    unit_of_measurement: A
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Max Discharge Current
+    unique_id: batt_max_discharge_current
+    register_type: holding
+    address: 211
+    min: 0
+    max: 240
+    step: 1
+    unit_of_measurement: A
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Capacity
+    unique_id: batt_capacity_ah
+    register_type: holding
+    address: 204
+    min: 0
+    max: 2000
+    step: 1
+    unit_of_measurement: Ah
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Shutdown SOC
+    unique_id: batt_shutdown_soc
+    register_type: holding
+    address: 217
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Restart SOC
+    unique_id: batt_restart_soc
+    register_type: holding
+    address: 218
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Low SOC
+    unique_id: batt_low_soc
+    register_type: holding
+    address: 219
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ battery: voltages (voltage mode) and charge stages
+  # Which set applies is shown by the Battery Control Mode sensor.
+  - type: number
+    name: Battery Shutdown Voltage
+    unique_id: batt_shutdown_v
+    register_type: holding
+    address: 220
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-alert
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Restart Voltage
+    unique_id: batt_restart_v
+    register_type: holding
+    address: 221
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-sync
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Low Voltage
+    unique_id: batt_low_v
+    register_type: holding
+    address: 222
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-low
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Empty Voltage
+    unique_id: batt_empty_v
+    register_type: holding
+    address: 205
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Float Voltage
+    unique_id: batt_float_v
+    register_type: holding
+    address: 203
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-high
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Absorption Voltage
+    unique_id: batt_absorption_v
+    register_type: holding
+    address: 202
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-high
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Battery Equalization Voltage
+    unique_id: batt_equalization_v
+    register_type: holding
+    address: 201
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-high
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ charging from the grid
+  - type: switch
+    name: Grid Charge Enable
+    unique_id: grid_charge_enable
+    register_type: holding
+    address: 232
+    mask: 0x01
+    icon: mdi:battery-charging
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Grid Charge Current
+    unique_id: grid_charge_current
+    register_type: holding
+    address: 230
+    min: 0
+    max: 240
+    step: 1
+    unit_of_measurement: A
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Grid Charge Start Voltage
+    unique_id: grid_charge_start_v
+    register_type: holding
+    address: 228
+    min: 0
+    max: 63
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: Grid Charge Start SOC
+    unique_id: grid_charge_start_soc
+    register_type: holding
+    address: 229
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+    write_factor: 1
+    icon: mdi:battery-charging
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: master switch and weekdays
+  # Register 248 packs the master enable (bit 0) and the weekdays (bits 1-7).
+  - type: switch
+    name: Time Of Use
+    unique_id: tou_enable
+    register_type: holding
+    address: 248
+    mask: 0x01
+    icon: mdi:calendar-clock
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 1 Monday
+    unique_id: tou_day_monday
+    register_type: holding
+    address: 248
+    mask: 0x02
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 2 Tuesday
+    unique_id: tou_day_tuesday
+    register_type: holding
+    address: 248
+    mask: 0x04
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 3 Wednesday
+    unique_id: tou_day_wednesday
+    register_type: holding
+    address: 248
+    mask: 0x08
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 4 Thursday
+    unique_id: tou_day_thursday
+    register_type: holding
+    address: 248
+    mask: 0x10
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 5 Friday
+    unique_id: tou_day_friday
+    register_type: holding
+    address: 248
+    mask: 0x20
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 6 Saturday
+    unique_id: tou_day_saturday
+    register_type: holding
+    address: 248
+    mask: 0x40
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  - type: switch
+    name: TOU Day 7 Sunday
+    unique_id: tou_day_sunday
+    register_type: holding
+    address: 248
+    mask: 0x80
+    icon: mdi:calendar-week
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: slot 1
+  # Slot N runs from its time to the next slot's time (slot 6 wraps to slot 1).
+  - type: time
+    name: TOU 1 Time
+    unique_id: tou_time_1
+    register_type: holding
+    address: 250
+    icon: mdi:clock-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 1 Power
+    unique_id: tou_power_1
+    register_type: holding
+    address: 256
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 1 Voltage
+    unique_id: tou_voltage_1
+    register_type: holding
+    address: 262
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-medium
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 1 SOC
+    unique_id: tou_soc_1
+    register_type: holding
+    address: 268
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: TOU 1 Charge Source
+    unique_id: tou_charge_1
+    register_type: holding
+    address: 274
+    mask: 0x03
+    icon: mdi:battery-charging
+    options:
+      - label: 'Off'
+        value: 0
+      - label: 'Grid'
+        value: 1
+      - label: 'Generator'
+        value: 2
+      - label: 'Grid + Generator'
+        value: 3
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: slot 2
+  - type: time
+    name: TOU 2 Time
+    unique_id: tou_time_2
+    register_type: holding
+    address: 251
+    icon: mdi:clock-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 2 Power
+    unique_id: tou_power_2
+    register_type: holding
+    address: 257
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 2 Voltage
+    unique_id: tou_voltage_2
+    register_type: holding
+    address: 263
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-medium
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 2 SOC
+    unique_id: tou_soc_2
+    register_type: holding
+    address: 269
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: TOU 2 Charge Source
+    unique_id: tou_charge_2
+    register_type: holding
+    address: 275
+    mask: 0x03
+    icon: mdi:battery-charging
+    options:
+      - label: 'Off'
+        value: 0
+      - label: 'Grid'
+        value: 1
+      - label: 'Generator'
+        value: 2
+      - label: 'Grid + Generator'
+        value: 3
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: slot 3
+  - type: time
+    name: TOU 3 Time
+    unique_id: tou_time_3
+    register_type: holding
+    address: 252
+    icon: mdi:clock-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 3 Power
+    unique_id: tou_power_3
+    register_type: holding
+    address: 258
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 3 Voltage
+    unique_id: tou_voltage_3
+    register_type: holding
+    address: 264
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-medium
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 3 SOC
+    unique_id: tou_soc_3
+    register_type: holding
+    address: 270
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: TOU 3 Charge Source
+    unique_id: tou_charge_3
+    register_type: holding
+    address: 276
+    mask: 0x03
+    icon: mdi:battery-charging
+    options:
+      - label: 'Off'
+        value: 0
+      - label: 'Grid'
+        value: 1
+      - label: 'Generator'
+        value: 2
+      - label: 'Grid + Generator'
+        value: 3
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: slot 4
+  - type: time
+    name: TOU 4 Time
+    unique_id: tou_time_4
+    register_type: holding
+    address: 253
+    icon: mdi:clock-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 4 Power
+    unique_id: tou_power_4
+    register_type: holding
+    address: 259
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 4 Voltage
+    unique_id: tou_voltage_4
+    register_type: holding
+    address: 265
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-medium
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 4 SOC
+    unique_id: tou_soc_4
+    register_type: holding
+    address: 271
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: TOU 4 Charge Source
+    unique_id: tou_charge_4
+    register_type: holding
+    address: 277
+    mask: 0x03
+    icon: mdi:battery-charging
+    options:
+      - label: 'Off'
+        value: 0
+      - label: 'Grid'
+        value: 1
+      - label: 'Generator'
+        value: 2
+      - label: 'Grid + Generator'
+        value: 3
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: slot 5
+  - type: time
+    name: TOU 5 Time
+    unique_id: tou_time_5
+    register_type: holding
+    address: 254
+    icon: mdi:clock-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 5 Power
+    unique_id: tou_power_5
+    register_type: holding
+    address: 260
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 5 Voltage
+    unique_id: tou_voltage_5
+    register_type: holding
+    address: 266
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-medium
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 5 SOC
+    unique_id: tou_soc_5
+    register_type: holding
+    address: 272
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: TOU 5 Charge Source
+    unique_id: tou_charge_5
+    register_type: holding
+    address: 278
+    mask: 0x03
+    icon: mdi:battery-charging
+    options:
+      - label: 'Off'
+        value: 0
+      - label: 'Grid'
+        value: 1
+      - label: 'Generator'
+        value: 2
+      - label: 'Grid + Generator'
+        value: 3
+    entity_category: config
+    enabled_default: false
+
+  # ------------------------------------------------------------ time of use: slot 6
+  - type: time
+    name: TOU 6 Time
+    unique_id: tou_time_6
+    register_type: holding
+    address: 255
+    icon: mdi:clock-outline
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 6 Power
+    unique_id: tou_power_6
+    register_type: holding
+    address: 261
+    min: 0
+    max: 16000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 6 Voltage
+    unique_id: tou_voltage_6
+    register_type: holding
+    address: 267
+    min: 38
+    max: 61
+    step: 0.1
+    unit_of_measurement: V
+    mode: box
+    write_factor: 100
+    icon: mdi:battery-charging-medium
+    entity_category: config
+    enabled_default: false
+
+  - type: number
+    name: TOU 6 SOC
+    unique_id: tou_soc_6
+    register_type: holding
+    address: 273
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: slider
+    write_factor: 1
+    entity_category: config
+    enabled_default: false
+
+  - type: select
+    name: TOU 6 Charge Source
+    unique_id: tou_charge_6
+    register_type: holding
+    address: 279
+    mask: 0x03
+    icon: mdi:battery-charging
+    options:
+      - label: 'Off'
+        value: 0
+      - label: 'Grid'
+        value: 1
+      - label: 'Generator'
+        value: 2
+      - label: 'Grid + Generator'
+        value: 3
+    entity_category: config
+    enabled_default: false
