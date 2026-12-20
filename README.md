@@ -1,6 +1,6 @@
 # Deye Modbus for Home Assistant
 
-Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required.
+Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
@@ -90,15 +90,45 @@ Look in your router's DHCP client list for the logger (often named `Solarman*` /
 
 ## Supported models
 
+### Three-phase hybrids (LP3)
+
 All of these share the three-phase low-voltage hybrid protocol (device type `0x0500`) and the same register map:
+
+| Model key | Label | Max battery current |
+|-----------|-------|---------------------|
+| `sun5k_sg05lp3` | Deye SUN-5K-SG05LP3 (3-phase hybrid) | 120 A |
+| `sun6k_sg05lp3` | Deye SUN-6K-SG05LP3 (3-phase hybrid) | 135 A |
+| `sun8k_sg05lp3` | Deye SUN-8K-SG05LP3 (3-phase hybrid) | 190 A |
+| `sun10k_sg05lp3` | Deye SUN-10K-SG05LP3 (3-phase hybrid) | 210 A |
+| `sun12k_sg05lp3` | Deye SUN-12K-SG05LP3 (3-phase hybrid) — default | 240 A |
+| `sun15k_sg05lp3` | Deye SUN-15K-SG05LP3 (3-phase hybrid) | 280 A |
+| `sun_sg05lp3_3ph` | Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic) | 240 A |
+| `sun_sg04lp3_3ph` | Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid) | 240 A |
+
+All three-phase models use the same register map. The model only sets the upper limit of a few number controls, taken from the Deye SG05LP3-EU-SM2 datasheets: the battery charge / discharge, grid charge and generator charge currents, and for the 15K higher power ceilings (*Max Solar Power* up to 24000 W, the other power settings up to 18000 W; the other models keep 16000 W). The inverter enforces its own limits as well.
+
+You can change the model later under **Settings ▸ Devices & services ▸ Deye Modbus ▸ Configure**. Entity IDs do not change. If you set up a 15K with the 12K profile, switch it to the 15K there. Do not switch between a three-phase and a single-phase model: they read different registers.
+
+Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
+
+### Single-phase hybrids (LP1) — experimental, feedback welcome
+
+> ⚠️ **Experimental.** The single-phase map has not been tested on a real inverter by the maintainer yet. Please report what works and what does not in the [issue tracker](https://github.com/Developer089/deye-modbus-ha/issues) — a screenshot of the inverter's own screen next to the Home Assistant values helps a lot.
 
 | Model key | Label |
 |-----------|-------|
-| `sun12k_sg05lp3` | Deye SUN-12K-SG05LP3 (3-phase hybrid) — default |
-| `sun_sg05lp3_3ph` | Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid) |
-| `sun_sg04lp3_3ph` | Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid) |
+| `sun_sg05lp1_1ph` | Deye SUN-xK-SG05LP1 (1-phase hybrid, experimental) |
+| `sun_sg04lp1_1ph` | Deye SUN-xK-SG04LP1 (1-phase hybrid, experimental) |
+| `sun_sg03lp1_1ph` | Deye SUN-xK-SG03LP1 (1-phase hybrid, experimental) |
+| `sun_sg01lp1_1ph` | Deye SUN-xK-SG01LP1 (1-phase hybrid, experimental) |
 
-Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
+Single-phase Deye hybrids (device type `0x0003`) use a **different register layout** from the three-phase ones, so they get their own map, `maps/sun_1ph_hybrid.yaml`:
+
+- **Sensors** (enabled): PV1/PV2, battery SOC / voltage / current / power / temperature, grid voltage / frequency / power, inverter power, load power, DC and AC temperatures, daily and lifetime energy counters for the Energy dashboard. PV3/PV4, grid CT / current, inverter detail, generator power and environment temperature are available but disabled by default.
+- **Controls**: work mode, energy pattern, solar sell, max sell / max solar power, zero export power, battery currents, SOC and voltage limits, grid charging, and time of use (master switch, weekdays, 6 slots with time / end / power / voltage / SOC / charge source). Same names as on the three-phase map, but different registers (e.g. TOU slots live in 250–279 instead of 148–177). The four LP1 choices cover whole families, so they keep the map's own limits (battery currents up to 240 A, powers up to 16000 W); the inverter enforces its own rating.
+- **Every control is disabled by default.** Enable only the ones you need, and compare their value with the inverter's screen before changing anything.
+
+The register layout comes from public sources: Deye's Modbus protocol for single-phase hybrids (V118, as referenced by [ha-solarman](https://github.com/davidrapan/ha-solarman)), the single-phase definitions of [kellerza/sunsynk](https://github.com/kellerza/sunsynk), and a community fork of this integration that already reads LP1 inverters.
 
 ---
 
@@ -129,7 +159,7 @@ Rebadged units on the same platform (Sunsynk, etc.) will generally work too.
 | Number (battery) | Equalization / Absorption / Float / Empty / Shutdown / Restart / Low voltage, Equalization cycle and time, Temperature compensation, Resistance, Charge efficiency |
 | Number (charging) | Grid Charge Start Voltage / SOC, Generator Charge Start Voltage / SOC, Generator Charge Current, Generator Max Run Time / Cooling Time / Min Solar Power |
 | Number (other) | Zero Export Power, Smart Load On / Off Voltage and SOC, Grid / Generator Peak Shaving Power, Grid Reconnect Time, Grid Frequency High/Low limits, AC Couple Frequency High |
-| Time-of-use | Master switch + weekday switches, and 6 slots × Time / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid+Generator) |
+| Time-of-use | Master switch + weekday switches, and 6 slots × Time / End / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid+Generator) |
 
 ### Time of use (TOU)
 
@@ -137,9 +167,12 @@ The entities mirror the *Time of Use* table on the inverter screen:
 
 - **Time Of Use** switches the whole schedule on or off; **TOU Day 1 Monday … TOU Day 7 Sunday** select the days it runs (all eight live in register 146).
 - **TOU N Time** is when slot N starts. A slot lasts until the next slot's time; slot 6 wraps around to slot 1. Times are rounded down to 5 minutes, like on the inverter.
+- **TOU N End** is when slot N ends. The inverter has no end-time setting, so this is the **same register as TOU N+1 Time**: setting *TOU 1 End* to 06:00 moves the start of slot 2 to 06:00 (and *TOU 6 End* moves the start of slot 1). Use whichever of the two you find easier; they always show the same time.
 - **TOU N Power** is the battery power limit (W) during the slot.
 - **TOU N Voltage** / **TOU N SOC** is the level the battery is held at in the slot: it is discharged down to it, and charged up to it when a charge source is allowed. The inverter uses **only one of the two** — the read-only **Battery Control Mode** sensor tells you which (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Batteries without BMS communication normally run in voltage mode.
 - **TOU N Charge Source** allows charging from the grid and/or generator in the slot.
+
+**Gaps between slots.** The six slots always cover the whole day, so a "break" is a slot of its own. To make slot N do nothing special, set *TOU N Charge Source* to `Off` and *TOU N SOC* (or *TOU N Voltage*) to your *Battery Low SOC* level: the battery then behaves as it would without time of use.
 
 There are no separate charge / discharge power registers on these inverters: charging is capped by *Battery Max Charge Current* and *Grid Charge Current*, discharging by *TOU N Power* and *Battery Max Discharge Current*.
 
@@ -216,13 +249,14 @@ This integration is free and open source. If it saves you time, you can [buy me 
 
 - Architecture modeled on a **Growatt Modbus** Home Assistant integration (coordinator + YAML-driven register map pattern).
 - Register map derived from **Deye's official Modbus protocol documentation** for the three-phase energy-storage (hybrid) inverters.
+- Single-phase map cross-checked against [kellerza/sunsynk](https://github.com/kellerza/sunsynk), [ha-solarman](https://github.com/davidrapan/ha-solarman) and a community fork of this integration.
 - Built on [`pymodbus`](https://github.com/pymodbus-dev/pymodbus).
 
 ---
 
 ## Česky
 
-**Deye Modbus pro Home Assistant** je lokální integrace pro **třífázové hybridní měniče Deye** (řada SUN-\*K-SG04LP3 / SG05LP3, včetně SUN-12K-SG05LP3). Komunikuje přímo přes Modbus TCP s WiFi/LAN loggerem měniče (výchozí port **8899**) nebo s převodníkem RS485↔TCP (obvykle port **502**). Nepotřebuje cloud ani účet SolarMAN — vše probíhá ve vaší síti.
+**Deye Modbus pro Home Assistant** je lokální integrace pro **třífázové hybridní měniče Deye** (řada SUN-\*K-SG04LP3 / SG05LP3, včetně SUN-12K-SG05LP3), **experimentálně** i pro jednofázové hybridy (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Komunikuje přímo přes Modbus TCP s WiFi/LAN loggerem měniče (výchozí port **8899**) nebo s převodníkem RS485↔TCP (obvykle port **502**). Nepotřebuje cloud ani účet SolarMAN — vše probíhá ve vaší síti.
 
 ### Instalace přes Marketplace (Home Assistant 2026.11 a novější)
 
@@ -262,7 +296,15 @@ IP adresu měniče najdete v seznamu klientů DHCP na routeru; doporučuje se na
 
 Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátěž, teploty, denní i celková energie) a ovládací prvky (režim práce, prodej do sítě, nabíjení ze sítě/generátoru, Energy Pattern, limity proudu a SOC baterie, napětí baterie, start nabíjení ze sítě a z generátoru, Smart Load, peak shaving, maximální prodejní výkon, programování podle času – TOU). Některé entity jsou ve výchozím stavu **vypnuté** (PV3/PV4, detaily po fázích) — zapnete je v nastavení dané entity.
 
-**TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Day 1 Monday … TOU Day 7 Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU N Time**), limit výkonu baterie (**TOU N Power**), cílovou úroveň baterie (**TOU N Voltage** nebo **TOU N SOC**) a povolený zdroj nabíjení (**TOU N Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
+**TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Day 1 Monday … TOU Day 7 Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU N Time**), konec (**TOU N End**), limit výkonu baterie (**TOU N Power**), cílovou úroveň baterie (**TOU N Voltage** nebo **TOU N SOC**) a povolený zdroj nabíjení (**TOU N Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
+
+**Konec pásma (TOU N End):** měnič konec pásma neukládá — pásmo končí tam, kde začíná další. *TOU N End* je proto **stejný registr jako TOU N+1 Time**: nastavení *TOU 1 End* na 06:00 posune začátek pásma 2 na 06:00 (*TOU 6 End* posune začátek pásma 1). Mezera mezi pásmy je samostatné pásmo: nastavte mu *Charge Source* na `Off` a *SOC* (nebo *Voltage*) na úroveň *Battery Low SOC*.
+
+**Modely:** SUN-5/6/8/10/12/15K-SG05LP3 sdílejí mapu registrů; model určuje jen horní meze některých ovládacích prvků podle datasheetu (proud baterie 120/135/190/210/240/280 A, u 15K vyšší limity výkonu). Model lze později změnit v **Nastavení ▸ Zařízení a služby ▸ Deye Modbus ▸ Konfigurovat**; ID entit se nemění.
+
+### Jednofázové měniče (LP1) — experimentální
+
+Mapa pro jednofázové hybridy (`sun_1ph_hybrid.yaml`) je **experimentální**: autor ji zatím nevyzkoušel na skutečném měniči, **prosíme o zpětnou vazbu** v [issues](https://github.com/Developer089/deye-modbus-ha/issues). Jednofázové měniče mají jiné rozložení registrů než třífázové (např. TOU sloty jsou v registrech 250–279). Všechny ovládací prvky jsou proto ve výchozím stavu **vypnuté** — zapněte jen ty, které potřebujete, a před změnou porovnejte hodnotu s displejem měniče.
 
 ### Upozornění
 

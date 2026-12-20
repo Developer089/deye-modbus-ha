@@ -1,7 +1,8 @@
 """Time platform - holding registers that store a clock time as HHMM.
 
 Deye keeps the six time-of-use slot boundaries as a decimal HHMM number
-(2355 = 23:55) in registers 148-153.
+(2355 = 23:55) in registers 148-153. The derived "TOU N End" controls (see
+``tou.py``) are time entities too: they show and write the next slot's start.
 """
 from __future__ import annotations
 from datetime import time as dt_time
@@ -67,6 +68,12 @@ class DeyeModbusTime(CoordinatorEntity[dict[str, Any]], TimeEntity):
         # unless the map says otherwise.
         self._step_minutes = max(1, int(cfg.get("step_minutes", 5)))
         self._read_uid: Optional[str] = cfg.get("read_unique_id")
+        self._refresh_after_write = bool(cfg.get("refresh_after_write", False))
+        if cfg.get("same_register_as"):
+            self._attr_extra_state_attributes = {
+                "register": self._address,
+                "same_register_as": cfg["same_register_as"],
+            }
         self._value: dt_time | None = None
         self._sync_from_sensor()
 
@@ -85,6 +92,8 @@ class DeyeModbusTime(CoordinatorEntity[dict[str, Any]], TimeEntity):
             )
         self._value = target
         self.async_write_ha_state()
+        if self._refresh_after_write:
+            await self._coordinator.async_request_refresh()
 
     def _sync_from_sensor(self) -> None:
         if not self._read_uid:

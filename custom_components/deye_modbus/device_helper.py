@@ -10,7 +10,7 @@ from .models import get_model
 
 def build_device_info(entry) -> DeviceInfo:
     host = entry.data.get(CONF_HOST)
-    model = get_model(entry.data.get(CONF_MODEL))
+    model = get_model(entry.options.get(CONF_MODEL, entry.data.get(CONF_MODEL)))
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
         name=f"Deye {model['model']}",

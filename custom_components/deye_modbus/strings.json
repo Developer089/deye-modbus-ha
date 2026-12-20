@@ -23,6 +23,7 @@
       "init": {
         "title": "Options",
         "data": {
+          "model": "Inverter model (only changes control limits and the device model)",
           "scan_interval": "Scan interval (s)",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Address offset",

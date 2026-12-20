@@ -22,7 +22,7 @@ from .const import (
     CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET, MIN_SCAN_SECONDS, MAX_SCAN_SECONDS,
     CONF_WRITE_MODE, DEFAULT_WRITE_MODE, WRITE_MODES,
 )
-from .models import model_options, get_model, DEFAULT_MODEL
+from .models import MODELS, model_options, get_model, DEFAULT_MODEL
 
 
 def _model_selector() -> SelectSelector:
@@ -100,7 +100,11 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         write_mode = str(self._entry_default(CONF_WRITE_MODE, DEFAULT_WRITE_MODE)).lower()
         if write_mode not in WRITE_MODES:
             write_mode = DEFAULT_WRITE_MODE
+        model = str(self._entry_default(CONF_MODEL, DEFAULT_MODEL))
+        if model not in MODELS:
+            model = DEFAULT_MODEL
         return vol.Schema({
+            vol.Optional(CONF_MODEL, default=model): _model_selector(),
             vol.Optional(CONF_SCAN_INTERVAL, default=self._entry_int_default(CONF_SCAN_INTERVAL, DEFAULT_SCAN_SECONDS)): vol.All(
                 vol.Coerce(int), vol.Range(min=MIN_SCAN_SECONDS, max=MAX_SCAN_SECONDS)
             ),

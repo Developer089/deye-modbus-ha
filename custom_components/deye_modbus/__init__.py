@@ -18,6 +18,8 @@ from .const import (
 )
 from .coordinator import DeyeModbusCoordinator, RegisterDef
 from .mapping import load_register_mapping
+from .models import apply_model_limits
+from .tou import derive_tou_end_controls
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [
@@ -38,6 +40,7 @@ _REGISTER_FIELDS = {
     "name", "unique_id", "register_type", "address", "count", "scale", "offset",
     "unit_of_measurement", "device_class", "state_class", "signed", "word_order",
     "options", "mask", "icon", "enabled_default", "precision", "entity_category",
+    "high_address",
 }
 
 
@@ -115,7 +118,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     host = entry.data[CONF_HOST]
     port = entry.data.get(CONF_PORT, DEFAULT_PORT)
     unit_id = entry.data.get(CONF_UNIT_ID, DEFAULT_UNIT_ID)
-    model_key = entry.data.get(CONF_MODEL)
+    # The model can be changed later in the options; entity IDs do not depend on it.
+    model_key = entry.options.get(CONF_MODEL, entry.data.get(CONF_MODEL))
     scan_interval = entry.options.get(CONF_SCAN_INTERVAL, entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_SECONDS))
     scan_interval = max(MIN_SCAN_SECONDS, min(MAX_SCAN_SECONDS, int(scan_interval)))
     transport = entry.options.get(CONF_TRANSPORT, entry.data.get(CONF_TRANSPORT, DEFAULT_TRANSPORT))
@@ -132,6 +136,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     sensors_cfg = list(mapping.get("sensors", []))
     controls_cfg = list(mapping.get("controls", []))
     sensors_cfg, controls_cfg = _auto_inject_readbacks(sensors_cfg, controls_cfg)
+    controls_cfg = apply_model_limits(controls_cfg, model_key)
+    controls_cfg += derive_tou_end_controls(controls_cfg)
     _LOGGER.info("Deye map path: %s (%s sensors, %s controls)",
                  mapping.get("path"), len(sensors_cfg), len(controls_cfg))
 
