@@ -12,10 +12,20 @@
           "unit_id": "Modbus-Geräte-ID (Slave)",
           "scan_interval": "Abfrageintervall (s)"
         }
+      },
+      "charger": {
+        "title": "Deye-Wallbox verbinden",
+        "description": "Die Wallbox wird über ihren eigenen WLAN-Logger angesprochen. Gib die Seriennummer des Loggers ein: Sie steht in den Geräteinformationen auf der Webseite des Loggers, die sich öffnet, wenn du die IP-Adresse der Wallbox im Browser eingibst. Der Port ist normalerweise 8899. Die Modbus-Geräte-ID wird automatisch erkannt.",
+        "data": {
+          "logger_serial": "Seriennummer des Loggers"
+        }
       }
     },
     "abort": {
-      "already_configured": "Dieser Wechselrichter ist bereits konfiguriert."
+      "already_configured": "Dieses Gerät ist bereits konfiguriert."
+    },
+    "error": {
+      "cannot_connect": "Keine Antwort von der Wallbox. Prüfe IP-Adresse, Port und Seriennummer des Loggers und ob keine andere Integration oder App mit dem Logger verbunden ist."
     }
   },
   "options": {

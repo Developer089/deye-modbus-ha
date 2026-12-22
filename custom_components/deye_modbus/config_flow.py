@@ -1,6 +1,7 @@
 """Config and options flow for the Deye Modbus integration."""
 from __future__ import annotations
 from typing import Any
+import logging
 
 import voluptuous as vol
 from homeassistant import config_entries
@@ -21,16 +22,20 @@ from .const import (
     CONF_PARITY, DEFAULT_PARITY, CONF_STOPBITS, DEFAULT_STOPBITS,
     CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET, MIN_SCAN_SECONDS, MAX_SCAN_SECONDS,
     CONF_WRITE_MODE, DEFAULT_WRITE_MODE, WRITE_MODES,
+    CONF_LOGGER_SERIAL, CHARGER_UNIT_IDS, CHARGER_DEVICE_TYPE,
 )
-from .models import MODELS, model_options, get_model, DEFAULT_MODEL
+from .models import MODELS, model_options, get_model, is_charger, DEFAULT_MODEL
+from .solarman_v5 import SolarmanV5Client, SolarmanV5Error
+
+_LOGGER = logging.getLogger(__name__)
 
 
-def _model_selector() -> SelectSelector:
+def _model_selector(like: str | None = None) -> SelectSelector:
     return SelectSelector(
         SelectSelectorConfig(
             options=[
                 SelectOptionDict(value=key, label=label)
-                for key, label in model_options().items()
+                for key, label in model_options(like).items()
             ],
             mode=SelectSelectorMode.DROPDOWN,
         )
@@ -49,22 +54,70 @@ def _user_schema() -> vol.Schema:
     })
 
 
+async def _find_charger(host: str, port: int, serial: int) -> int | None:
+    """Return the Modbus ID the charger answers on, or None."""
+    client = SolarmanV5Client(host, port, serial, timeout=5)
+    try:
+        for unit_id in CHARGER_UNIT_IDS:
+            try:
+                reply = await client.read_holding_registers(0, count=1, device_id=unit_id)
+            except (OSError, EOFError, SolarmanV5Error) as err:  # includes timeouts
+                _LOGGER.debug("No charger on Modbus ID %s: %r", unit_id, err)
+                continue
+            if reply.isError():
+                continue
+            if reply.registers[0] != CHARGER_DEVICE_TYPE:
+                _LOGGER.warning("Unexpected device type %#06x, expected %#06x",
+                                reply.registers[0], CHARGER_DEVICE_TYPE)
+            return unit_id
+        return None
+    finally:
+        client.close()
+
+
 class DeyeModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    def __init__(self) -> None:
+        self._user_input: dict[str, Any] = {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
         if user_input is not None:
-            host = user_input[CONF_HOST]
-            unique = f"{host}:{user_input.get(CONF_PORT, DEFAULT_PORT)}:{user_input.get(CONF_UNIT_ID, DEFAULT_UNIT_ID)}"
-            await self.async_set_unique_id(unique)
-            self._abort_if_unique_id_configured()
-            model = get_model(user_input.get(CONF_MODEL))
-            title = f"Deye {model['model']} @ {host}"
-            return self.async_create_entry(title=title, data=user_input)
+            if is_charger(user_input.get(CONF_MODEL)):
+                self._user_input = user_input
+                return await self.async_step_charger()
+            return await self._async_create(user_input)
         return self.async_show_form(
             step_id="user", data_schema=_user_schema(), errors=errors
         )
+
+    async def async_step_charger(self, user_input: dict[str, Any] | None = None):
+        """Ask for the logger's serial number and find the charger's Modbus ID."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data = {**self._user_input, **user_input}
+            unit_id = await _find_charger(
+                data[CONF_HOST], data.get(CONF_PORT, DEFAULT_PORT), data[CONF_LOGGER_SERIAL]
+            )
+            if unit_id is not None:
+                return await self._async_create({**data, CONF_UNIT_ID: unit_id})
+            errors["base"] = "cannot_connect"
+        schema = vol.Schema({
+            vol.Required(CONF_LOGGER_SERIAL): vol.All(vol.Coerce(int), vol.Range(min=1, max=0xFFFFFFFF)),
+        })
+        return self.async_show_form(
+            step_id="charger", data_schema=self.add_suggested_values_to_schema(schema, user_input), errors=errors
+        )
+
+    async def _async_create(self, user_input: dict[str, Any]):
+        host = user_input[CONF_HOST]
+        unique = f"{host}:{user_input.get(CONF_PORT, DEFAULT_PORT)}:{user_input.get(CONF_UNIT_ID, DEFAULT_UNIT_ID)}"
+        await self.async_set_unique_id(unique)
+        self._abort_if_unique_id_configured()
+        model = get_model(user_input.get(CONF_MODEL))
+        title = f"Deye {model['model']} @ {host}"
+        return self.async_create_entry(title=title, data=user_input)
 
     @staticmethod
     @callback
@@ -103,11 +156,16 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         model = str(self._entry_default(CONF_MODEL, DEFAULT_MODEL))
         if model not in MODELS:
             model = DEFAULT_MODEL
-        return vol.Schema({
-            vol.Optional(CONF_MODEL, default=model): _model_selector(),
+        common = {
+            vol.Optional(CONF_MODEL, default=model): _model_selector(like=model),
             vol.Optional(CONF_SCAN_INTERVAL, default=self._entry_int_default(CONF_SCAN_INTERVAL, DEFAULT_SCAN_SECONDS)): vol.All(
                 vol.Coerce(int), vol.Range(min=MIN_SCAN_SECONDS, max=MAX_SCAN_SECONDS)
             ),
+        }
+        if is_charger(model):
+            return vol.Schema(common)
+        return vol.Schema({
+            **common,
             vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
             vol.Optional(CONF_WRITE_MODE, default=write_mode): vol.In(WRITE_MODES),
             vol.Optional(CONF_ADDR_OFFSET, default=self._entry_int_default(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)): vol.Coerce(int),

@@ -1,0 +1,253 @@
+# Deye SUN-EVSE11K01 / SUN-EVSE22K01 EV charger - EXPERIMENTAL, READ-ONLY
+#
+# Deye has not published a Modbus specification for the chargers. The registers
+# were reverse engineered by the community and confirmed on several units:
+#   - ha-solarman PR #1073 (DJm00n, Stormhand): 22K01, firmware C01F-C023
+#   - evcc charger "deye-evse" (PR #34202, #36443): tested on an 11K01
+#   - bobantonbob/deye-solarman-evse-local: single-phase 22K01
+# Sensors confirmed by one source only are disabled by default.
+#
+# The charger is reached through its own WiFi logger (Solarman V5, port 8899,
+# Modbus ID 162, on some units 3). There are no controls: without an official
+# specification this integration does not write to the charger.
+sensors:
+  # ------------------------------------------------------------- state
+  - name: Charging State
+    unique_id: evse_state
+    address: 57
+    mask: 0x7F
+    icon: mdi:ev-station
+    options:
+      1: Available
+      2: Finishing
+      4: Preparing
+      8: Suspended by EV
+      16: Suspended by Charger
+      32: Charging
+      64: Fault
+
+  - name: Charging Power Limit
+    unique_id: evse_power_limit
+    address: 18
+    unit_of_measurement: W
+    device_class: power
+    icon: mdi:speedometer
+
+  - name: Communication Mode
+    unique_id: evse_communication_mode
+    address: 21
+    mask: 0xFF00
+    icon: mdi:wifi-cog
+    entity_category: diagnostic
+    options:
+      0: WiFi
+      256: LoRa
+
+  - name: Charging Start Mode
+    unique_id: evse_start_mode
+    address: 21
+    mask: 0x00FF
+    icon: mdi:calendar-clock
+    entity_category: diagnostic
+    enabled_default: false
+    options:
+      0: Plug & Play
+      1: Time Of Charge
+
+  # ------------------------------------------------------------- live values
+  - name: Charging Power
+    unique_id: evse_power
+    address: 38
+    sum_addresses: [39, 40]
+    scale: 10
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Charging Power L1
+    unique_id: evse_power_l1
+    address: 38
+    scale: 10
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Charging Power L2
+    unique_id: evse_power_l2
+    address: 39
+    scale: 10
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Charging Power L3
+    unique_id: evse_power_l3
+    address: 40
+    scale: 10
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+
+  - name: Charging Current L1
+    unique_id: evse_current_l1
+    address: 47
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+
+  - name: Charging Current L2
+    unique_id: evse_current_l2
+    address: 48
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+
+  - name: Charging Current L3
+    unique_id: evse_current_l3
+    address: 49
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+
+  - name: Charging Voltage L1
+    unique_id: evse_voltage_l1
+    address: 44
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: Charging Voltage L2
+    unique_id: evse_voltage_l2
+    address: 45
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: Charging Voltage L3
+    unique_id: evse_voltage_l3
+    address: 46
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: Grid Voltage L1
+    unique_id: evse_grid_voltage_l1
+    address: 41
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+
+  - name: Grid Voltage L2
+    unique_id: evse_grid_voltage_l2
+    address: 42
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  - name: Grid Voltage L3
+    unique_id: evse_grid_voltage_l3
+    address: 43
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  # ------------------------------------------------------------- energy
+  # The total only has a resolution of 1 kWh.
+  - name: Charged Energy Total
+    unique_id: evse_energy_total
+    address: 34
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  - name: Charged Energy Today
+    unique_id: evse_energy_today
+    address: 35
+    scale: 0.1
+    precision: 1
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+
+  # ------------------------------------------------------------- diagnostics
+  - name: Device Type
+    unique_id: evse_device_type
+    address: 0
+    icon: mdi:information-outline
+    entity_category: diagnostic
+    options:
+      0x0904: EV Charger
+
+  - name: Rated Power
+    unique_id: evse_rated_power
+    address: 56
+    unit_of_measurement: W
+    device_class: power
+    entity_category: diagnostic
+
+  # Bitmask; a combination of several faults is shown as a number.
+  - name: Charger Fault
+    unique_id: evse_fault
+    address: 54
+    icon: mdi:alert-circle-outline
+    entity_category: diagnostic
+    enabled_default: false
+    options:
+      0: OK
+      1: Overcurrent
+      2: Overvoltage
+      4: Undervoltage
+      8: Protective Earth
+      16: Communication Timeout
+      32: Control Pilot
+      64: Stuck Relay
+      128: Overtemperature
+      256: Undertemperature
+      512: Residual Current
+      1024: Stop Button
+
+  # Two sensors packed in one register, each with an offset of 50 degrees.
+  - name: Relay Temperature 1
+    unique_id: evse_relay_temperature_1
+    address: 29
+    mask: 0x00FF
+    offset: 50
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    entity_category: diagnostic
+    enabled_default: false
+
+  - name: Relay Temperature 2
+    unique_id: evse_relay_temperature_2
+    address: 29
+    mask: 0xFF00
+    offset: 12800
+    scale: 0.00390625
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    entity_category: diagnostic
+    enabled_default: false
+
+controls: []

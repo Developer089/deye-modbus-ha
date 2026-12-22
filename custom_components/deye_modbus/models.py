@@ -24,6 +24,9 @@ _THREE_PHASE_MAP: Final = "sun_3ph_hybrid.yaml"
 # SUN-*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 families.
 _SINGLE_PHASE_MAP: Final = "sun_1ph_hybrid.yaml"
 
+# Deye SUN-EVSE EV chargers (device type 0x0904), read-only.
+_CHARGER_MAP: Final = "sun_evse.yaml"
+
 # Number controls that hold a battery current (A).
 _BATTERY_CURRENT_CONTROLS: Final = (
     "batt_max_charge_current",
@@ -120,14 +123,42 @@ MODELS: Final[dict[str, dict[str, Any]]] = {
         "manufacturer": "Deye",
         "model": "SUN-xK-SG01LP1",
     },
+    # EV chargers: a device of their own, connected through their own logger.
+    # Reverse-engineered registers, so there are no controls.
+    "sun_evse11k01": {
+        "label": "Deye SUN-EVSE11K01 (EV charger, read-only, experimental)",
+        "map": _CHARGER_MAP,
+        "manufacturer": "Deye",
+        "model": "SUN-EVSE11K01",
+        "kind": "charger",
+    },
+    "sun_evse22k01": {
+        "label": "Deye SUN-EVSE22K01 (EV charger, read-only, experimental)",
+        "map": _CHARGER_MAP,
+        "manufacturer": "Deye",
+        "model": "SUN-EVSE22K01",
+        "kind": "charger",
+    },
 }
 
 DEFAULT_MODEL: Final = "sun12k_sg05lp3"
 
 
-def model_options() -> dict[str, str]:
-    """Return {key: label} for the config-flow dropdown."""
-    return {key: cfg["label"] for key, cfg in MODELS.items()}
+def is_charger(key: str | None) -> bool:
+    """Whether the model is an EV charger rather than an inverter."""
+    return get_model(key).get("kind") == "charger"
+
+
+def model_options(like: str | None = None) -> dict[str, str]:
+    """Return {key: label} for the model dropdown.
+
+    With ``like`` only models of the same kind (inverter or charger) are
+    offered: an existing entry cannot turn into a different device.
+    """
+    return {
+        key: cfg["label"] for key, cfg in MODELS.items()
+        if like is None or is_charger(key) == is_charger(like)
+    }
 
 
 def get_model(key: str | None) -> dict[str, Any]:
