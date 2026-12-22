@@ -2,7 +2,7 @@
 
 ``custom_components/deye_modbus/__init__.py`` imports Home Assistant, so the
 modules under test are imported from a stand-in package instead. ``models.py``,
-``optional.py``, ``solarman_v5.py`` and ``tou.py`` have no dependencies; ``coordinator.py`` only needs a couple of
+``charger.py``, ``optional.py``, ``solarman_v5.py`` and ``tou.py`` have no dependencies; ``coordinator.py`` only needs a couple of
 Home Assistant and pymodbus names, which are stubbed here.
 """
 from __future__ import annotations
@@ -96,6 +96,11 @@ def optional():
 @pytest.fixture(scope="session")
 def solarman_v5():
     return _load("solarman_v5")
+
+
+@pytest.fixture(scope="session")
+def charger():
+    return _load("charger")
 
 
 @pytest.fixture(scope="session")

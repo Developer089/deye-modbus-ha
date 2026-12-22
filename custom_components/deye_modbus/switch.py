@@ -11,6 +11,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .charger import ChargerControl, ChargerControlError
 from .const import DOMAIN
 from .coordinator import DeyeModbusCoordinator
 from .device_helper import build_device_info
@@ -22,6 +23,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     data = hass.data[DOMAIN][entry.entry_id]
     coord: DeyeModbusCoordinator = data["coordinator"]
     entities = [DeyeModbusSwitch(coord, entry, c) for c in data.get("controls", []) if c.get("type") == "switch"]
+    if data.get("charger_control"):
+        entities.append(DeyeChargerSwitch(coord, entry, data["charger_control"]))
     _LOGGER.info("Adding %s Deye switch entities", len(entities))
     if entities:
         async_add_entities(entities)
@@ -104,4 +107,42 @@ class DeyeModbusSwitch(CoordinatorEntity[dict[str, Any]], SwitchEntity):
 
     def _handle_coordinator_update(self) -> None:
         self._sync_from_sensor()
+        self.async_write_ha_state()
+
+
+class DeyeChargerSwitch(CoordinatorEntity[dict[str, Any]], SwitchEntity):
+    """Experimental: start and stop charging through the power limit."""
+    _attr_has_entity_name = True
+    _attr_name = "Charging Allowed (Experimental)"
+    _attr_icon = "mdi:ev-station"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator: DeyeModbusCoordinator, entry: ConfigEntry, control: ChargerControl) -> None:
+        super().__init__(coordinator)
+        self._control = control
+        self._attr_unique_id = f"{entry.entry_id}_evse_charging_allowed"
+        self._attr_device_info = build_device_info(entry)
+        self._control.observe((coordinator.data or {}).get("evse_power_limit"))
+
+    @property
+    def is_on(self) -> bool | None:
+        return self._control.enabled
+
+    async def async_turn_on(self, **kwargs):
+        await self._run(self._control.start)
+
+    async def async_turn_off(self, **kwargs):
+        await self._run(self._control.stop)
+
+    async def _run(self, command) -> None:
+        try:
+            await command()
+        except ChargerControlError as err:
+            raise HomeAssistantError(str(err)) from err
+        finally:
+            await self.coordinator.async_request_refresh()
+        self.async_write_ha_state()
+
+    def _handle_coordinator_update(self) -> None:
+        self._control.observe((self.coordinator.data or {}).get("evse_power_limit"))
         self.async_write_ha_state()

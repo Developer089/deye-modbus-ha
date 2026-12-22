@@ -2,7 +2,7 @@
 
 [English](README.md) · [Česky](README.md#česky) · **Deutsch**
 
-Lokale Home-Assistant-Integration für **dreiphasige Deye-Hybridwechselrichter** (Baureihen SUN-\*K-SG04LP3 / SG05LP3, einschließlich SUN-12K-SG05LP3), mit **experimenteller** Unterstützung für einphasige Hybridgeräte (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Sie spricht per Modbus TCP direkt mit dem WLAN-/LAN-Logger des Wechselrichters oder mit einem RS485-zu-TCP-Gateway – ohne Cloud und ohne SolarMAN-Konto. Die Wallboxen **Deye SUN-EVSE** lassen sich als eigenes, nur lesbares Gerät hinzufügen ([experimentell](#wallboxen-sun-evse--experimentell-nur-lesend)).
+Lokale Home-Assistant-Integration für **dreiphasige Deye-Hybridwechselrichter** (Baureihen SUN-\*K-SG04LP3 / SG05LP3, einschließlich SUN-12K-SG05LP3), mit **experimenteller** Unterstützung für einphasige Hybridgeräte (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Sie spricht per Modbus TCP direkt mit dem WLAN-/LAN-Logger des Wechselrichters oder mit einem RS485-zu-TCP-Gateway – ohne Cloud und ohne SolarMAN-Konto. Die Wallboxen **Deye SUN-EVSE** lassen sich als eigenes Gerät hinzufügen ([experimentell](#wallboxen-sun-evse--experimentell)).
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
@@ -134,12 +134,12 @@ Einphasige Deye-Hybridgeräte (Gerätetyp `0x0003`) haben eine **andere Register
 
 Die Registeraufteilung stammt aus öffentlichen Quellen: dem Deye-Modbus-Protokoll für einphasige Hybridgeräte (V118, wie von [ha-solarman](https://github.com/davidrapan/ha-solarman) referenziert), den einphasigen Definitionen von [kellerza/sunsynk](https://github.com/kellerza/sunsynk) und einem Community-Fork dieser Integration, der bereits LP1-Wechselrichter ausliest.
 
-### Wallboxen (SUN-EVSE) – experimentell, nur lesend
+### Wallboxen (SUN-EVSE) – experimentell
 
 | Modellschlüssel | Bezeichnung |
 |-----------------|-------------|
-| `sun_evse11k01` | Deye SUN-EVSE11K01 (Wallbox, nur lesend, experimentell) |
-| `sun_evse22k01` | Deye SUN-EVSE22K01 (Wallbox, nur lesend, experimentell) |
+| `sun_evse11k01` | Deye SUN-EVSE11K01 (Wallbox, experimentell) |
+| `sun_evse22k01` | Deye SUN-EVSE22K01 (Wallbox, experimentell) |
 
 Die Wallbox ist ein **eigenes Gerät**: Füge die Integration ein zweites Mal hinzu und wähle das Wallbox-Modell. Ausgelesen wird sie über ihren eigenen WLAN-Logger, nicht über den Wechselrichter.
 
@@ -149,7 +149,27 @@ Die Wallbox ist ein **eigenes Gerät**: Füge die Integration ein zweites Mal hi
 
 Verfügbar sind Ladezustand, Leistung, Strom und Spannung je Phase, Gesamtleistung, Leistungsgrenze, Energie heute und gesamt (gesamt in ganzen kWh), Kommunikationsmodus und Nennleistung. Startmodus, Fehlercode, Relaistemperaturen und die Netzspannung L2/L3 sind standardmäßig deaktiviert.
 
-**Steuerelemente gibt es nicht.** Deye hat für die Wallboxen keine Modbus-Spezifikation veröffentlicht. Die Register (`maps/sun_evse.yaml`) hat die Community per Reverse Engineering ermittelt und an mehreren 11K01 und 22K01 mit dem Zusatz **EU-AC** bestätigt: [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) und [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local). Die Variante **EU-EC** ist noch nicht bestätigt. Der Maintainer hat die Karte nicht an einer echten Wallbox getestet – bitte [melde](https://github.com/Developer089/deye-modbus-ha/issues/8), was funktioniert.
+**Standardmäßig wird die Wallbox nur ausgelesen.** Deye hat für die Wallboxen keine Modbus-Spezifikation veröffentlicht. Die Register (`maps/sun_evse.yaml`) hat die Community per Reverse Engineering ermittelt und an mehreren 11K01 und 22K01 mit dem Zusatz **EU-AC** bestätigt: [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) und [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local). Die Variante **EU-EC** ist noch nicht bestätigt. Der Maintainer hat die Karte nicht an einer echten Wallbox getestet – bitte [melde](https://github.com/Developer089/deye-modbus-ha/issues/8), was funktioniert.
+
+#### Experimentelle Steuerung – auf eigene Gefahr
+
+> ⚠️ **EXPERIMENTELL, AUF EIGENE GEFAHR.** Die Steuerung beruht auf Registern, die die Community ermittelt hat, nicht auf einer Spezifikation von Deye. **Der Autor hat sie nicht an einer echten Wallbox geprüft und übernimmt keine Haftung** für Schäden an Wallbox, Fahrzeug oder Installation. Der eingestellte Strom muss zu Kabel, Leitungsschutzschalter und Fahrzeug passen. Nutze sie nicht als Sicherheitsabschaltung.
+
+Dafür sind zwei bewusste Schritte nötig:
+
+1. **Einstellungen ▸ Geräte & Dienste ▸ Deye Modbus ▸ Konfigurieren** beim Eintrag der Wallbox: **Experimentelle Steuerung aktivieren** einschalten (standardmäßig aus). Beim SUN-EVSE22K01 außerdem die Zahl der angeschlossenen Phasen einstellen (3 oder 1).
+2. Die gewünschten Entitäten aktivieren; beide sind standardmäßig deaktiviert:
+   - **Charging Allowed (Experimental)** – Schalter, stoppt und startet das Laden.
+   - **Charging Current Limit (Experimental)** – 6–16 A beim 11K01, 6–32 A beim 22K01. Bei gestopptem Laden wird der Wert nur für den nächsten Start gemerkt.
+
+Gut zu wissen:
+
+- Geschrieben wird ausschließlich Register 18: die Leistungsgrenze in Watt, `0` = Stopp. Nur bei dieser Steuerung stimmen alle drei Community-Quellen überein. Ein Register für den Strom gibt es nicht, daher wird mit 230 V je Phase umgerechnet; der tatsächliche Strom weicht je nach Netzspannung leicht ab.
+- Sie funktioniert nur im **WiFi**-Modus der Wallbox. Im LoRa-Modus gibt der Wechselrichter die Grenze vor, Befehle werden deshalb abgelehnt.
+- Jeder Befehl schreibt höchstens einmal, danach wird der Wert zurückgelesen. Bestätigt die Wallbox ihn nicht, erscheint ein Fehler; der Schreibvorgang wird nicht wiederholt. Die regelmäßige Abfrage schreibt nie.
+- Nach einem Neustart von Home Assistant bei gestopptem Laden beginnt der nächste Start mit 6 A, sofern du vorher keinen anderen Strom einstellst.
+- Aus der Community bekannt: Im gestoppten Zustand erkennt die Wallbox ein neu angeschlossenes Fahrzeug möglicherweise nicht, und manche Fahrzeuge melden nach einem solchen Stopp einen Fehler.
+- Das Ausschalten der Option entfernt beide Entitäten. An der Wallbox ändert es nichts: Eine gesetzte Grenze bleibt bestehen, bis etwas anderes sie ändert.
 
 ---
 
