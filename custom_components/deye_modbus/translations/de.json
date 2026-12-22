@@ -1,0 +1,90 @@
+{
+  "title": "Deye Modbus",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Deye-Wechselrichter verbinden",
+        "description": "Wähle das Modell deines Wechselrichters und gib die Modbus-Verbindungsdaten ein. Die WLAN-/LAN-Logger von Deye stellen Modbus TCP meist auf Port 8899 bereit, RS485-zu-TCP-Gateways üblicherweise auf Port 502.",
+        "data": {
+          "model": "Wechselrichtermodell",
+          "host": "Host / IP-Adresse",
+          "port": "Port",
+          "unit_id": "Modbus-Geräte-ID (Slave)",
+          "scan_interval": "Abfrageintervall (s)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dieser Wechselrichter ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "data": {
+          "model": "Wechselrichtermodell (ändert nur die Grenzwerte der Steuerelemente und das Gerätemodell)",
+          "scan_interval": "Abfrageintervall (s)",
+          "transport": "Übertragung (tcp / rtutcp)",
+          "address_offset": "Adress-Offset",
+          "baudrate": "Baudrate (RTU über TCP)",
+          "bytesize": "Datenbits (RTU über TCP)",
+          "parity": "Parität (RTU über TCP)",
+          "stopbits": "Stoppbits (RTU über TCP)",
+          "write_mode": "Funktionscode zum Schreiben der Steuerelemente (fc16 für Deye empfohlen / fc06 veraltet)"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Einer der Werte ist ungültig."
+    }
+  },
+  "services": {
+    "write_register": {
+      "name": "Einzelnes Register schreiben",
+      "description": "Schreibt einen Wert in ein Holding-Register. Verwendet wird der in den Optionen gewählte Funktionscode (standardmäßig FC16, den Deye-Wechselrichter akzeptieren).",
+      "fields": {
+        "address": {
+          "name": "Adresse",
+          "description": "Adresse des Holding-Registers (dezimal, ohne Adress-Offset)."
+        },
+        "value": {
+          "name": "Wert",
+          "description": "Zu schreibender Wert (0-65535)."
+        }
+      }
+    },
+    "write_registers": {
+      "name": "Mehrere Register schreiben (FC16)",
+      "description": "Schreibt eine Liste von 16-Bit-Werten ab der angegebenen Adresse.",
+      "fields": {
+        "address": {
+          "name": "Adresse",
+          "description": "Adresse des ersten Holding-Registers."
+        },
+        "values": {
+          "name": "Werte",
+          "description": "Liste von 16-Bit-Werten (jeweils 0-65535)."
+        }
+      }
+    },
+    "write_u32": {
+      "name": "32-Bit-Wert schreiben (FC16)",
+      "description": "Schreibt einen 32-Bit-Wert in zwei aufeinanderfolgende Register.",
+      "fields": {
+        "address": {
+          "name": "Startadresse",
+          "description": "Adresse des ersten der beiden Register."
+        },
+        "value": {
+          "name": "Wert",
+          "description": "Zu schreibender Wert (0-4294967295)."
+        },
+        "word_order": {
+          "name": "Wortreihenfolge",
+          "description": "Welches Wort zuerst gespeichert ist: high_low oder low_high."
+        }
+      }
+    }
+  }
+}

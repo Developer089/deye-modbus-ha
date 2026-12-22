@@ -34,6 +34,57 @@
           "write_mode": "Write function code for controls (fc16 recommended for Deye / fc06 legacy)"
         }
       }
+    },
+    "error": {
+      "invalid_input": "One of the values is not valid."
+    }
+  },
+  "services": {
+    "write_register": {
+      "name": "Write single register",
+      "description": "Writes one value to a holding register using the function code selected in the \"Write mode\" option (FC16 by default, which is what Deye inverters accept).",
+      "fields": {
+        "address": {
+          "name": "Address",
+          "description": "Holding register address (decimal, before any address offset)."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Value to write (0-65535)."
+        }
+      }
+    },
+    "write_registers": {
+      "name": "Write multiple registers (FC16)",
+      "description": "Writes a list of 16-bit values starting at the address.",
+      "fields": {
+        "address": {
+          "name": "Address",
+          "description": "Address of the first holding register."
+        },
+        "values": {
+          "name": "Values",
+          "description": "List of 16-bit values (0-65535 each)."
+        }
+      }
+    },
+    "write_u32": {
+      "name": "Write 32-bit value (FC16)",
+      "description": "Writes a 32-bit value into two consecutive registers.",
+      "fields": {
+        "address": {
+          "name": "Base address",
+          "description": "Address of the first of the two registers."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Value to write (0-4294967295)."
+        },
+        "word_order": {
+          "name": "Word order",
+          "description": "Which word is stored first: high_low or low_high."
+        }
+      }
     }
   }
 }

@@ -4,7 +4,11 @@
 
 ### Added
 - **Remote control** entities for three-phase inverters, registers 1100–1111 of protocol V105.4 (#11, thanks @mk-devs): remote mode, watchdog, control modes and battery power / SOC / output power setpoints. They override work mode and time of use, so all of them are disabled by default. Write order: remote mode (1100) first, then the watchdog (1101).
+- German translation of the setup, options and actions, and a German README (`README.de.md`). The actions are now translated into Czech as well.
 - Register maps can mark controls as `optional`: their registers are only polled while the entity is enabled, and a failed read does not affect the other entities.
+
+### Fixed
+- The options form shows a readable message when a value is not valid.
 
 ## 0.2.0
 

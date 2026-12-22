@@ -34,6 +34,57 @@
           "write_mode": "Funkční kód pro zápis ovládacích prvků (fc16 doporučeno pro Deye / fc06 starší)"
         }
       }
+    },
+    "error": {
+      "invalid_input": "Některá z hodnot není platná."
+    }
+  },
+  "services": {
+    "write_register": {
+      "name": "Zapsat jeden registr",
+      "description": "Zapíše jednu hodnotu do holding registru funkčním kódem zvoleným v možnostech integrace (výchozí FC16, který střídače Deye přijímají).",
+      "fields": {
+        "address": {
+          "name": "Adresa",
+          "description": "Adresa holding registru (desítkově, bez adresního offsetu)."
+        },
+        "value": {
+          "name": "Hodnota",
+          "description": "Zapisovaná hodnota (0-65535)."
+        }
+      }
+    },
+    "write_registers": {
+      "name": "Zapsat více registrů (FC16)",
+      "description": "Zapíše seznam 16bitových hodnot od zadané adresy.",
+      "fields": {
+        "address": {
+          "name": "Adresa",
+          "description": "Adresa prvního holding registru."
+        },
+        "values": {
+          "name": "Hodnoty",
+          "description": "Seznam 16bitových hodnot (každá 0-65535)."
+        }
+      }
+    },
+    "write_u32": {
+      "name": "Zapsat 32bitovou hodnotu (FC16)",
+      "description": "Zapíše 32bitovou hodnotu do dvou po sobě jdoucích registrů.",
+      "fields": {
+        "address": {
+          "name": "Počáteční adresa",
+          "description": "Adresa prvního z obou registrů."
+        },
+        "value": {
+          "name": "Hodnota",
+          "description": "Zapisovaná hodnota (0-4294967295)."
+        },
+        "word_order": {
+          "name": "Pořadí slov",
+          "description": "Které slovo je uložené první: high_low nebo low_high."
+        }
+      }
     }
   }
 }
