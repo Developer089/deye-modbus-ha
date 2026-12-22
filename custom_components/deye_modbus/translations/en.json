@@ -15,7 +15,7 @@
       },
       "charger": {
         "title": "Connect Deye EV charger",
-        "description": "The charger is reached through its own WiFi logger. Enter the logger's serial number: it is shown under device information on the logger's web page, which opens when you enter the charger's IP address in a browser. The port is normally 8899. The Modbus unit ID is detected automatically.",
+        "description": "The charger is reached through its own WiFi logger. Enter the logger's serial number: it is shown under device information on the logger's web page, which opens when you enter the charger's IP address in a browser. The port is normally 8899. The Modbus unit ID is detected automatically. The charger is read-only unless you enable the experimental control later in the options, at your own risk.",
         "data": {
           "logger_serial": "Logger serial number"
         }
@@ -42,6 +42,16 @@
           "parity": "Parity (RTU over TCP)",
           "stopbits": "Stop bits (RTU over TCP)",
           "write_mode": "Write function code for controls (fc16 recommended for Deye / fc06 legacy)"
+        }
+      },
+      "charger": {
+        "title": "EV charger options",
+        "description": "⚠️ EXPERIMENTAL CONTROL – AT YOUR OWN RISK. It is based on registers found by the community, not on a Deye specification, and has not been verified on a real charger by the author, who accepts no liability for any damage. If you enable it, you get two entities, disabled by default: start/stop and current limit. They only work in the charger's WiFi mode. The current must suit your cable, circuit breaker and vehicle. Do not rely on it as a safety shut-off.",
+        "data": {
+          "model": "Charger model",
+          "scan_interval": "Scan interval (s)",
+          "experimental_control": "Enable experimental control (at my own risk)",
+          "charger_phases": "Phases the charger is connected to (SUN-EVSE11K01: always 3)"
         }
       }
     },

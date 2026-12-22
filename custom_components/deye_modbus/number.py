@@ -11,6 +11,7 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .charger import ChargerControl, ChargerControlError
 from .const import DOMAIN
 from .coordinator import DeyeModbusCoordinator
 from .device_helper import build_device_info
@@ -27,6 +28,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
             entities.append(DeyeModbusNumber(coord, entry, c))
         elif c.get("type") == "number32":
             entities.append(DeyeModbusNumber32(coord, entry, c))
+    if data.get("charger_control"):
+        entities.append(DeyeChargerCurrent(coord, entry, data["charger_control"]))
     _LOGGER.info("Adding %s Deye number entities", len(entities))
     if entities:
         async_add_entities(entities)
@@ -140,3 +143,40 @@ class DeyeModbusNumber32(CoordinatorEntity[dict[str, Any]], NumberEntity):
             self._value = float(v)
             self.async_write_ha_state()
             await self._coordinator.async_request_refresh()
+
+
+class DeyeChargerCurrent(CoordinatorEntity[dict[str, Any]], NumberEntity):
+    """Experimental: charging current, written as the charger's power limit."""
+    _attr_has_entity_name = True
+    _attr_name = "Charging Current Limit (Experimental)"
+    _attr_icon = "mdi:current-ac"
+    _attr_native_unit_of_measurement = "A"
+    _attr_native_step = 1
+    _attr_mode = NumberMode.BOX
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator: DeyeModbusCoordinator, entry: ConfigEntry, control: ChargerControl) -> None:
+        super().__init__(coordinator)
+        self._control = control
+        self._attr_unique_id = f"{entry.entry_id}_evse_current_limit"
+        self._attr_device_info = build_device_info(entry)
+        self._attr_native_min_value = control.min_current
+        self._attr_native_max_value = control.max_current
+        self._control.observe((coordinator.data or {}).get("evse_power_limit"))
+
+    @property
+    def native_value(self) -> float:
+        return self._control.current
+
+    async def async_set_native_value(self, value: float) -> None:
+        try:
+            await self._control.set_current(value)
+        except ChargerControlError as err:
+            raise HomeAssistantError(str(err)) from err
+        finally:
+            await self.coordinator.async_request_refresh()
+        self.async_write_ha_state()
+
+    def _handle_coordinator_update(self) -> None:
+        self._control.observe((self.coordinator.data or {}).get("evse_power_limit"))
+        self.async_write_ha_state()

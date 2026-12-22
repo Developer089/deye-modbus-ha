@@ -18,6 +18,8 @@ CONF_STOPBITS: Final = "stopbits"
 CONF_ADDR_OFFSET: Final = "address_offset"
 CONF_WRITE_MODE: Final = "write_mode"
 CONF_LOGGER_SERIAL: Final = "logger_serial"
+CONF_EXPERIMENTAL_CONTROL: Final = "experimental_control"
+CONF_CHARGER_PHASES: Final = "charger_phases"
 
 # --- Defaults ---
 # Deye WiFi/LAN loggers expose Modbus TCP on 8899 by default. Third-party

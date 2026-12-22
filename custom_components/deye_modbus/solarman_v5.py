@@ -1,4 +1,4 @@
-"""Minimal read-only client for the Solarman V5 protocol.
+"""Minimal client for the Solarman V5 protocol.
 
 The WiFi logger inside the Deye SUN-EVSE chargers does not speak plain Modbus
 TCP. On port 8899 it expects a Modbus RTU frame wrapped in a V5 envelope that
@@ -6,8 +6,9 @@ carries the logger's serial number:
 
     A5 | length | control code | sequence | logger serial | payload | sum | 15
 
-Only function code 0x03 (read holding registers) is implemented. There is no
-write path on purpose: the charger's registers are not officially documented.
+Function code 0x03 reads holding registers. The only write is the charger's
+power limit (one register, function code 0x10), and only on a client created
+with ``allow_control``: the registers are not officially documented.
 
 The class offers the few methods the coordinator uses of a pymodbus client.
 This module must not import Home Assistant: the tests load it on its own.
@@ -26,6 +27,9 @@ _HEADER = struct.Struct("<BHHHI")        # start, payload length, control, seque
 _REQUEST_PREFIX = b"\x02" + bytes(14)    # frame type "inverter", sensor type, three timers
 _RESPONSE_PREFIX_LEN = 14                # frame type, status, three timers
 _READ_HOLDING = 0x03
+_WRITE_MULTIPLE = 0x10
+
+CHARGER_POWER_LIMIT_REGISTER = 18        # W, 0 stops charging
 
 
 class SolarmanV5Error(Exception):
@@ -33,7 +37,7 @@ class SolarmanV5Error(Exception):
 
 
 class ReadResult:
-    """Result of a read, shaped like a pymodbus response."""
+    """Result of a request, shaped like a pymodbus response."""
 
     def __init__(self, registers: list[int] | None = None, exception_code: int | None = None) -> None:
         self.registers = registers or []
@@ -57,39 +61,64 @@ def _with_crc(data: bytes) -> bytes:
 
 
 def build_read_request(serial: int, sequence: int, unit: int, address: int, count: int) -> bytes:
-    payload = _REQUEST_PREFIX + _with_crc(struct.pack(">BBHH", unit, _READ_HOLDING, address, count))
+    return _wrap(serial, sequence, struct.pack(">BBHH", unit, _READ_HOLDING, address, count))
+
+
+def build_write_request(serial: int, sequence: int, unit: int, address: int, value: int) -> bytes:
+    """Write one register with function code 0x10; 0x06 times out on some units."""
+    return _wrap(serial, sequence, struct.pack(">BBHHBH", unit, _WRITE_MULTIPLE, address, 1, 2, value))
+
+
+def _wrap(serial: int, sequence: int, modbus: bytes) -> bytes:
+    payload = _REQUEST_PREFIX + _with_crc(modbus)
     frame = _HEADER.pack(_START, len(payload), _CONTROL_REQUEST, sequence & 0xFF, serial) + payload
     return frame + bytes((sum(frame[1:]) & 0xFF, _END))
 
 
-def parse_read_reply(payload: bytes, unit: int, count: int) -> ReadResult:
-    """Decode the Modbus RTU reply inside a V5 response payload."""
+def _unwrap(payload: bytes, unit: int, function: int) -> bytes:
+    """Return the checked Modbus RTU reply, without CRC, of a V5 payload."""
     rtu = payload[_RESPONSE_PREFIX_LEN:]
     if len(rtu) < 5:
         raise SolarmanV5Error(f"logger returned no Modbus data ({rtu.hex() or 'empty'})")
     is_exception = bool(rtu[1] & 0x80)
     # Some loggers append extra bytes, so the frame's own length counts.
-    size = 5 if is_exception else 5 + rtu[2]
+    size = 5 if is_exception else 8 if rtu[1] == _WRITE_MULTIPLE else 5 + rtu[2]
     rtu = rtu[:size]
     if len(rtu) < size or crc16(rtu[:-2]) != struct.unpack("<H", rtu[-2:])[0]:
         raise SolarmanV5Error("damaged Modbus frame")
-    if rtu[0] != unit or rtu[1] & 0x7F != _READ_HOLDING:
+    if rtu[0] != unit or rtu[1] & 0x7F != function:
         raise SolarmanV5Error("reply belongs to a different request")
-    if is_exception:
+    return rtu[:-2]
+
+
+def parse_read_reply(payload: bytes, unit: int, count: int) -> ReadResult:
+    rtu = _unwrap(payload, unit, _READ_HOLDING)
+    if rtu[1] & 0x80:
         return ReadResult(exception_code=rtu[2])
     if rtu[2] != 2 * count:
         raise SolarmanV5Error(f"expected {count} registers, got {rtu[2] // 2}")
-    return ReadResult(list(struct.unpack(f">{count}H", rtu[3:-2])))
+    return ReadResult(list(struct.unpack(f">{count}H", rtu[3:])))
+
+
+def parse_write_reply(payload: bytes, unit: int, address: int) -> ReadResult:
+    rtu = _unwrap(payload, unit, _WRITE_MULTIPLE)
+    if rtu[1] & 0x80:
+        return ReadResult(exception_code=rtu[2])
+    if struct.unpack(">HH", rtu[2:]) != (address, 1):
+        raise SolarmanV5Error("the logger confirmed a different write")
+    return ReadResult()
 
 
 class SolarmanV5Client:
     """One TCP connection to a Solarman logger; requests must not overlap."""
 
-    def __init__(self, host: str, port: int, serial: int, timeout: float = 6) -> None:
+    def __init__(self, host: str, port: int, serial: int, timeout: float = 6,
+                 allow_control: bool = False) -> None:
         self._host, self._port, self._serial, self._timeout = host, port, int(serial), timeout
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._sequence = 0
+        self._allow_control = allow_control
 
     @property
     def connected(self) -> bool:
@@ -110,14 +139,28 @@ class SolarmanV5Client:
     async def read_holding_registers(self, address: int, *, count: int = 1, device_id: int = 1) -> ReadResult:
         self._sequence = self._sequence % 0xFF + 1
         request = build_read_request(self._serial, self._sequence, device_id, address, count)
+        return parse_read_reply(await self._exchange(request), device_id, count)
+
+    async def write_power_limit(self, watts: int, *, device_id: int) -> ReadResult:
+        """Send the charger's power limit once."""
+        if not self._allow_control:
+            raise PermissionError("experimental charger control is not enabled")
+        if not 0 <= watts <= 22000:
+            raise ValueError(f"power limit out of range: {watts}")
+        self._sequence = self._sequence % 0xFF + 1
+        request = build_write_request(
+            self._serial, self._sequence, device_id, CHARGER_POWER_LIMIT_REGISTER, watts
+        )
+        return parse_write_reply(await self._exchange(request), device_id, CHARGER_POWER_LIMIT_REGISTER)
+
+    async def _exchange(self, request: bytes) -> bytes:
         try:
             if not self.connected:
                 await self.connect()
             async with asyncio.timeout(self._timeout):
                 self._writer.write(request)
                 await self._writer.drain()
-                payload = await self._read_reply(self._sequence)
-            return parse_read_reply(payload, device_id, count)
+                return await self._read_reply(self._sequence)
         except BaseException:
             # A late answer must not be taken for the next one: start afresh.
             self.close()

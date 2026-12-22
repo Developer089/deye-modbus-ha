@@ -16,10 +16,12 @@ from .const import (
     CONF_STOPBITS, DEFAULT_STOPBITS, CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET,
     MIN_SCAN_SECONDS, MAX_SCAN_SECONDS, CONF_WRITE_MODE, DEFAULT_WRITE_MODE,
     CONF_LOGGER_SERIAL, TRANSPORT_SOLARMAN_V5,
+    CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
 )
+from .charger import ChargerControl
 from .coordinator import DeyeModbusCoordinator, RegisterDef
 from .mapping import load_register_mapping
-from .models import apply_model_limits, is_charger
+from .models import apply_model_limits, charger_phases, get_model, is_charger
 from .optional import drop_unused_readbacks
 from .tou import derive_tou_end_controls
 
@@ -33,6 +35,9 @@ _CONTROL_PLATFORM = {
     "switch": "switch", "select": "select", "select32": "select",
     "number": "number", "number32": "number", "time": "time",
 }
+
+# Entities of the experimental charger control: (platform, unique_id suffix).
+CHARGER_CONTROL_ENTITIES = (("switch", "evse_charging_allowed"), ("number", "evse_current_limit"))
 
 # This integration is set up only via the UI config flow (no YAML config).
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -99,6 +104,15 @@ def _control_is_enabled(hass: HomeAssistant, entry: ConfigEntry, control: dict) 
     return reg_entry is not None and reg_entry.disabled_by is None
 
 
+def _remove_charger_controls(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget the charger controls, so they come back disabled when re-enabled."""
+    registry = er.async_get(hass)
+    for platform, key in CHARGER_CONTROL_ENTITIES:
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
+        if entity_id:
+            registry.async_remove(entity_id)
+
+
 def _migrate_entity_registry(hass: HomeAssistant, entry: ConfigEntry, controls: list[dict]) -> None:
     """Carry already-registered control entities over a register-map change.
 
@@ -140,6 +154,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     addr_offset = entry.options.get(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)
     write_mode = entry.options.get(CONF_WRITE_MODE, DEFAULT_WRITE_MODE)
     charger = is_charger(model_key)
+    charger_control = charger and entry.options.get(CONF_EXPERIMENTAL_CONTROL) is True
     if charger:
         transport, addr_offset = TRANSPORT_SOLARMAN_V5, 0
     serial_params = {
@@ -169,11 +184,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass, host, port, unit_id, registers, scan_interval,
         transport=transport, serial_params=serial_params, address_offset=addr_offset,
         write_mode=write_mode, logger_serial=entry.data.get(CONF_LOGGER_SERIAL),
+        allow_control=charger_control,
     )
+    control = None
+    if charger_control:
+        control = ChargerControl(
+            coordinator, max_current=get_model(model_key)["max_current"],
+            phases=charger_phases(model_key, entry.options.get(CONF_CHARGER_PHASES)),
+        )
+    elif charger:
+        _remove_charger_controls(hass, entry)
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = {
         "coordinator": coordinator, "registers": registers,
         "controls": controls_cfg, "model": model_key,
+        "charger_control": control,
     }
     await coordinator.async_config_entry_first_refresh()
     _migrate_entity_registry(hass, entry, controls_cfg)
@@ -181,7 +206,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     if charger:
-        # Read-only, and the write actions must keep addressing the inverter.
+        # The write actions must keep addressing the inverter.
         return True
 
     async def _svc_write_register(call: ServiceCall):

@@ -84,6 +84,7 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         address_offset: int = 0,
         write_mode: str = "fc16",
         logger_serial: int | None = None,
+        allow_control: bool = False,
     ) -> None:
         super().__init__(
             hass, _LOGGER, name="deye_modbus coordinator",
@@ -98,15 +99,30 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._addr_off = int(address_offset or 0)
         self._write_mode = (write_mode or "fc16").lower()
         self._logger_serial = logger_serial
+        self._allow_control = allow_control
         self._unit_kw: str | None = None
 
     def _addr(self, addr: int) -> int:
         return int(addr) - self._addr_off if self._addr_off else int(addr)
 
+    @property
+    def unit_id(self) -> int:
+        return self._unit_id
+
+    @property
+    def request_lock(self) -> asyncio.Lock:
+        """Held around every request; they share one connection."""
+        return self._lock
+
     # ------------------------------------------------------------------ client
+    async def async_client(self):
+        """The connected client. The caller must hold ``request_lock``."""
+        return await self._ensure_client()
+
     def _build_client(self):
         if self._transport == "solarman_v5":
-            return SolarmanV5Client(self._host, self._port, int(self._logger_serial or 0))
+            return SolarmanV5Client(self._host, self._port, int(self._logger_serial or 0),
+                                    allow_control=self._allow_control)
         if self._transport != "rtutcp":
             try:
                 return AsyncModbusTcpClient(self._host, port=self._port, timeout=5)

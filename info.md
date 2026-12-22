@@ -26,7 +26,7 @@ Rarely used entities (PV3/PV4, per-phase detail, grid protection limits) ship **
 - Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid)
 - Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (1-phase hybrid) — **experimental**, not yet tested on a real inverter; all controls ship disabled. Feedback welcome.
-- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (EV charger, added as a separate device) — **experimental, read-only**.
+- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (EV charger, added as a separate device) — **experimental**, read-only by default; optional control at your own risk.
 
 ### Quick start
 
@@ -67,7 +67,7 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 - Deye SUN-5/6/8/10/12K-SG05LP3 (třífázový hybridní, obecný)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (třífázový hybridní)
 - Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (jednofázový hybridní) — **experimentální**, zatím nevyzkoušeno na skutečném měniči; všechny ovládací prvky jsou ve výchozím stavu vypnuté. Prosíme o zpětnou vazbu.
-- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (nabíječka, přidává se jako samostatné zařízení) — **experimentální, jen pro čtení**.
+- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (nabíječka, přidává se jako samostatné zařízení) — **experimentální**, ve výchozím stavu jen čtení; ovládání volitelně na vlastní nebezpečí.
 
 ### Rychlý start
 
@@ -108,7 +108,7 @@ Selten genutzte Entitäten (PV3/PV4, Details je Phase, Netzschutzgrenzen) sind *
 - Deye SUN-5/6/8/10/12K-SG05LP3 (dreiphasig, allgemein)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (dreiphasig)
 - Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (einphasig) – **experimentell**, noch nicht an einem echten Wechselrichter getestet; alle Steuerelemente sind standardmäßig deaktiviert. Rückmeldungen willkommen.
-- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (Wallbox, wird als eigenes Gerät hinzugefügt) – **experimentell, nur lesend**.
+- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (Wallbox, wird als eigenes Gerät hinzugefügt) – **experimentell**, standardmäßig nur lesend; Steuerung optional auf eigene Gefahr.
 
 ### Schnellstart
 

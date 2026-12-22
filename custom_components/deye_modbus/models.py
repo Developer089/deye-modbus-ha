@@ -24,7 +24,7 @@ _THREE_PHASE_MAP: Final = "sun_3ph_hybrid.yaml"
 # SUN-*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 families.
 _SINGLE_PHASE_MAP: Final = "sun_1ph_hybrid.yaml"
 
-# Deye SUN-EVSE EV chargers (device type 0x0904), read-only.
+# Deye SUN-EVSE EV chargers (device type 0x0904).
 _CHARGER_MAP: Final = "sun_evse.yaml"
 
 # Number controls that hold a battery current (A).
@@ -124,19 +124,24 @@ MODELS: Final[dict[str, dict[str, Any]]] = {
         "model": "SUN-xK-SG01LP1",
     },
     # EV chargers: a device of their own, connected through their own logger.
-    # Reverse-engineered registers, so there are no controls.
+    # Reverse-engineered registers, so control is opt-in (see charger.py).
+    # Currents and phases are those of the Deye manual.
     "sun_evse11k01": {
-        "label": "Deye SUN-EVSE11K01 (EV charger, read-only, experimental)",
+        "label": "Deye SUN-EVSE11K01 (EV charger, experimental)",
         "map": _CHARGER_MAP,
         "manufacturer": "Deye",
         "model": "SUN-EVSE11K01",
+        "max_current": 16,
+        "phases": (3,),
         "kind": "charger",
     },
     "sun_evse22k01": {
-        "label": "Deye SUN-EVSE22K01 (EV charger, read-only, experimental)",
+        "label": "Deye SUN-EVSE22K01 (EV charger, experimental)",
         "map": _CHARGER_MAP,
         "manufacturer": "Deye",
         "model": "SUN-EVSE22K01",
+        "max_current": 32,
+        "phases": (3, 1),
         "kind": "charger",
     },
 }
@@ -147,6 +152,15 @@ DEFAULT_MODEL: Final = "sun12k_sg05lp3"
 def is_charger(key: str | None) -> bool:
     """Whether the model is an EV charger rather than an inverter."""
     return get_model(key).get("kind") == "charger"
+
+
+def charger_phases(key: str | None, wanted: Any) -> int:
+    """The configured number of phases, if the charger model supports it."""
+    supported = get_model(key)["phases"]
+    try:
+        return int(wanted) if int(wanted) in supported else supported[0]
+    except (TypeError, ValueError):
+        return supported[0]
 
 
 def model_options(like: str | None = None) -> dict[str, str]:

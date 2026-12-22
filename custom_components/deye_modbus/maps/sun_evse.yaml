@@ -1,4 +1,4 @@
-# Deye SUN-EVSE11K01 / SUN-EVSE22K01 EV charger - EXPERIMENTAL, READ-ONLY
+# Deye SUN-EVSE11K01 / SUN-EVSE22K01 EV charger - EXPERIMENTAL
 #
 # Deye has not published a Modbus specification for the chargers. The registers
 # were reverse engineered by the community and confirmed on several units:
@@ -8,8 +8,9 @@
 # Sensors confirmed by one source only are disabled by default.
 #
 # The charger is reached through its own WiFi logger (Solarman V5, port 8899,
-# Modbus ID 162, on some units 3). There are no controls: without an official
-# specification this integration does not write to the charger.
+# Modbus ID 162, on some units 3). The map itself has no controls. The opt-in,
+# experimental start/stop and current limit live in charger.py and write only
+# register 18, the one control all of the sources above agree on.
 sensors:
   # ------------------------------------------------------------- state
   - name: Charging State

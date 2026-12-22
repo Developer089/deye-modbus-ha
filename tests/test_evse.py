@@ -147,8 +147,9 @@ def test_replies_without_valid_modbus_data(solarman_v5):
     assert solarman_v5.parse_read_reply(prefix + exception, UNIT, 1).isError()
 
 
-def test_client_cannot_write(solarman_v5):
-    assert not [name for name in dir(solarman_v5.SolarmanV5Client) if "write_" in name]
+def test_only_the_power_limit_can_be_written(solarman_v5):
+    """No generic register write; see test_evse_control.py for the opt-in."""
+    assert [name for name in dir(solarman_v5.SolarmanV5Client) if "write_" in name] == ["write_power_limit"]
 
 
 # -------------------------------------------------------------- whole polling

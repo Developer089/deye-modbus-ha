@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+### Added
+- **Experimental control of the SUN-EVSE chargers, at your own risk** (#8): start/stop and a current limit (6–16 A for the 11K01, 6–32 A for the 22K01). It is off by default: turn on *Enable experimental control* in the charger's options, then enable the two entities. It is based on community registers, not on a Deye specification, and has not been verified on a real charger. Only the power limit (register 18) is written, once per command, and then read back; it works only in the charger's WiFi mode.
+
+### Unchanged
+- Without the new option the charger stays read-only. Inverters are not affected.
+
 ## 0.3.0
 
 ### Added

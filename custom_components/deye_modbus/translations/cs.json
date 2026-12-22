@@ -15,7 +15,7 @@
       },
       "charger": {
         "title": "Připojit nabíječku Deye",
-        "description": "K nabíječce se připojuje přes její vlastní WiFi logger. Zadejte sériové číslo loggeru: najdete ho v informacích o zařízení na webové stránce loggeru, která se otevře po zadání IP adresy nabíječky do prohlížeče. Port je obvykle 8899. Modbus unit ID se zjistí automaticky.",
+        "description": "K nabíječce se připojuje přes její vlastní WiFi logger. Zadejte sériové číslo loggeru: najdete ho v informacích o zařízení na webové stránce loggeru, která se otevře po zadání IP adresy nabíječky do prohlížeče. Port je obvykle 8899. Modbus unit ID se zjistí automaticky. Nabíječka se jen čte, dokud později v možnostech nepovolíte experimentální ovládání na vlastní nebezpečí.",
         "data": {
           "logger_serial": "Sériové číslo loggeru"
         }
@@ -42,6 +42,16 @@
           "parity": "Parita (RTU přes TCP)",
           "stopbits": "Stop bity (RTU přes TCP)",
           "write_mode": "Funkční kód pro zápis ovládacích prvků (fc16 doporučeno pro Deye / fc06 starší)"
+        }
+      },
+      "charger": {
+        "title": "Možnosti nabíječky",
+        "description": "⚠️ EXPERIMENTÁLNÍ OVLÁDÁNÍ – NA VLASTNÍ NEBEZPEČÍ. Vychází z registrů zjištěných komunitou, ne ze specifikace Deye, a autor je neověřil na skutečné nabíječce; za případné škody neodpovídá. Po povolení přibudou dvě entity, ve výchozím stavu vypnuté: start/stop a limit proudu. Fungují jen v režimu WiFi nabíječky. Proud musí odpovídat kabelu, jističi a vozidlu. Nespoléhejte na ně jako na bezpečnostní vypnutí.",
+        "data": {
+          "model": "Model nabíječky",
+          "scan_interval": "Interval čtení (s)",
+          "experimental_control": "Povolit experimentální ovládání (na vlastní nebezpečí)",
+          "charger_phases": "Počet připojených fází nabíječky (SUN-EVSE11K01: vždy 3)"
         }
       }
     },

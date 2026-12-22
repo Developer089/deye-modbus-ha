@@ -22,9 +22,10 @@ from .const import (
     CONF_PARITY, DEFAULT_PARITY, CONF_STOPBITS, DEFAULT_STOPBITS,
     CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET, MIN_SCAN_SECONDS, MAX_SCAN_SECONDS,
     CONF_WRITE_MODE, DEFAULT_WRITE_MODE, WRITE_MODES,
+    CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
     CONF_LOGGER_SERIAL, CHARGER_UNIT_IDS, CHARGER_DEVICE_TYPE,
 )
-from .models import MODELS, model_options, get_model, is_charger, DEFAULT_MODEL
+from .models import MODELS, model_options, charger_phases, get_model, is_charger, DEFAULT_MODEL
 from .solarman_v5 import SolarmanV5Client, SolarmanV5Error
 
 _LOGGER = logging.getLogger(__name__)
@@ -163,7 +164,17 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             ),
         }
         if is_charger(model):
-            return vol.Schema(common)
+            return vol.Schema({
+                **common,
+                vol.Optional(
+                    CONF_EXPERIMENTAL_CONTROL,
+                    default=self._entry_default(CONF_EXPERIMENTAL_CONTROL, False) is True,
+                ): bool,
+                vol.Optional(
+                    CONF_CHARGER_PHASES,
+                    default=str(charger_phases(model, self._entry_default(CONF_CHARGER_PHASES, None))),
+                ): vol.In(["3", "1"]),
+            })
         return vol.Schema({
             **common,
             vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
@@ -176,6 +187,15 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         })
 
     async def async_step_init(self, user_input=None):
+        # Chargers get a form of their own with the warning about control.
+        if is_charger(self._entry_default(CONF_MODEL, DEFAULT_MODEL)):
+            return await self.async_step_charger()
+        return await self._async_step_options("init", user_input)
+
+    async def async_step_charger(self, user_input=None):
+        return await self._async_step_options("charger", user_input)
+
+    async def _async_step_options(self, step_id: str, user_input):
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
@@ -185,5 +205,5 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             else:
                 return self.async_create_entry(title="", data=user_input)
         return self.async_show_form(
-            step_id="init", data_schema=self._options_schema(), errors=errors
+            step_id=step_id, data_schema=self._options_schema(), errors=errors
         )

@@ -2,7 +2,7 @@
 
 **English** · [Česky](#česky) · [Deutsch](README.de.md)
 
-Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required. The **Deye SUN-EVSE** EV chargers can be added as a separate, read-only device ([experimental](#ev-chargers-sun-evse--experimental-read-only)).
+Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required. The **Deye SUN-EVSE** EV chargers can be added as a separate device ([experimental](#ev-chargers-sun-evse--experimental)).
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
@@ -132,12 +132,12 @@ Single-phase Deye hybrids (device type `0x0003`) use a **different register layo
 
 The register layout comes from public sources: Deye's Modbus protocol for single-phase hybrids (V118, as referenced by [ha-solarman](https://github.com/davidrapan/ha-solarman)), the single-phase definitions of [kellerza/sunsynk](https://github.com/kellerza/sunsynk), and a community fork of this integration that already reads LP1 inverters.
 
-### EV chargers (SUN-EVSE) — experimental, read-only
+### EV chargers (SUN-EVSE) — experimental
 
 | Model key | Label |
 |-----------|-------|
-| `sun_evse11k01` | Deye SUN-EVSE11K01 (EV charger, read-only, experimental) |
-| `sun_evse22k01` | Deye SUN-EVSE22K01 (EV charger, read-only, experimental) |
+| `sun_evse11k01` | Deye SUN-EVSE11K01 (EV charger, experimental) |
+| `sun_evse22k01` | Deye SUN-EVSE22K01 (EV charger, experimental) |
 
 The charger is a **device of its own**: add the integration a second time and pick the charger model. It is read through the charger's own WiFi logger, not through the inverter.
 
@@ -147,7 +147,27 @@ The charger is a **device of its own**: add the integration a second time and pi
 
 You get the charging state, power, current and voltage per phase, total power, the power limit, energy today and in total (the total in whole kWh), communication mode and rated power. Charging start mode, fault code, relay temperatures and grid voltage L2/L3 are disabled by default.
 
-**There are no controls.** Deye has not published a Modbus specification for the chargers. The registers (`maps/sun_evse.yaml`) were reverse engineered by the community and confirmed on several 11K01 and 22K01 units with the **EU-AC** suffix: [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) and [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local). The **EU-EC** variant has not been confirmed yet. The maintainer has not tested the map on a real charger, so please [report](https://github.com/Developer089/deye-modbus-ha/issues/8) what works.
+**By default the charger is only read.** Deye has not published a Modbus specification for the chargers. The registers (`maps/sun_evse.yaml`) were reverse engineered by the community and confirmed on several 11K01 and 22K01 units with the **EU-AC** suffix: [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) and [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local). The **EU-EC** variant has not been confirmed yet. The maintainer has not tested the map on a real charger, so please [report](https://github.com/Developer089/deye-modbus-ha/issues/8) what works.
+
+#### Experimental control — at your own risk
+
+> ⚠️ **EXPERIMENTAL, AT YOUR OWN RISK.** Control is based on registers found by the community, not on a Deye specification. **The author has not verified it on a real charger and accepts no liability** for damage to the charger, the vehicle or the installation. The current you set must suit your cable, circuit breaker and vehicle. Do not use it as a safety shut-off.
+
+It takes two deliberate steps:
+
+1. **Settings ▸ Devices & services ▸ Deye Modbus ▸ Configure** on the charger entry: turn on **Enable experimental control** (off by default). For a SUN-EVSE22K01 also set the number of phases it is connected to (3 or 1).
+2. Enable the entities you want; both are disabled by default:
+   - **Charging Allowed (Experimental)** — switch, stops and starts charging.
+   - **Charging Current Limit (Experimental)** — 6–16 A for the 11K01, 6–32 A for the 22K01. While charging is stopped, the value is only remembered for the next start.
+
+What to know:
+
+- Only register 18 is ever written: the power limit in watts, `0` = stop. It is the one control all three community sources agree on. There is no register for the current, so amperes are converted at 230 V per phase; the real current differs slightly with the grid voltage.
+- It works only in the charger's **WiFi** mode. In LoRa mode the inverter sets the limit, so commands are refused.
+- Each command writes at most once and is then read back. If the charger does not confirm it, you get an error; the write is not repeated. Polling never writes.
+- After a restart of Home Assistant with charging stopped, the next start uses 6 A unless you set another current first.
+- Known from the community: while stopped, the charger may not notice a newly connected vehicle, and some vehicles report an error when charging is stopped this way.
+- Turning the option off removes both entities. It does not change the charger: a limit you set stays until something else changes it.
 
 ---
 
@@ -346,11 +366,24 @@ Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátě
 
 Mapa pro jednofázové hybridy (`sun_1ph_hybrid.yaml`) je **experimentální**: autor ji zatím nevyzkoušel na skutečném měniči, **prosíme o zpětnou vazbu** v [issues](https://github.com/Developer089/deye-modbus-ha/issues). Jednofázové měniče mají jiné rozložení registrů než třífázové (např. TOU sloty jsou v registrech 250–279). Všechny ovládací prvky jsou proto ve výchozím stavu **vypnuté** — zapněte jen ty, které potřebujete, a před změnou porovnejte hodnotu s displejem měniče.
 
-### Nabíječky (SUN-EVSE) — experimentální, jen pro čtení
+### Nabíječky (SUN-EVSE) — experimentální
 
 Nabíječky **SUN-EVSE11K01 a SUN-EVSE22K01** se přidávají jako **samostatné zařízení**: přidejte integraci podruhé a zvolte model nabíječky. Data se čtou přes vlastní WiFi logger nabíječky, ne přes měnič. Zadejte IP adresu nabíječky a port `8899` (Modbus unit ID se zjistí samo) a v dalším kroku **sériové číslo loggeru** z informací o zařízení na jeho webové stránce. Čtení funguje v režimu WiFi i LoRa.
 
-K dispozici je stav nabíjení, celkový výkon, výkon, proud a napětí po fázích, limit výkonu a energie za den i celkem (celková po celých kWh). **Ovládání chybí záměrně:** Deye pro nabíječky nezveřejnil specifikaci Modbus. Registry zjistila komunita reverzním inženýrstvím a potvrdila je na více kusech 11K01 a 22K01 v provedení **EU-AC** ([ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202), [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local)); provedení **EU-EC** zatím potvrzené není. Autor mapu nevyzkoušel na skutečné nabíječce, [dejte prosím vědět](https://github.com/Developer089/deye-modbus-ha/issues/8), co funguje.
+K dispozici je stav nabíjení, celkový výkon, výkon, proud a napětí po fázích, limit výkonu a energie za den i celkem (celková po celých kWh). **Ve výchozím stavu se nabíječka jen čte:** Deye pro nabíječky nezveřejnil specifikaci Modbus. Registry zjistila komunita reverzním inženýrstvím a potvrdila je na více kusech 11K01 a 22K01 v provedení **EU-AC** ([ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202), [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local)); provedení **EU-EC** zatím potvrzené není. Autor mapu nevyzkoušel na skutečné nabíječce, [dejte prosím vědět](https://github.com/Developer089/deye-modbus-ha/issues/8), co funguje.
+
+**Experimentální ovládání — na vlastní nebezpečí.**
+
+> ⚠️ **EXPERIMENTÁLNÍ, NA VLASTNÍ NEBEZPEČÍ.** Ovládání vychází z registrů zjištěných komunitou, ne ze specifikace Deye. **Autor ho neověřil na skutečné nabíječce a neodpovídá za škody** na nabíječce, vozidle ani instalaci. Nastavený proud musí odpovídat kabelu, jističi a vozidlu. Nepoužívejte ho jako bezpečnostní vypnutí.
+
+V možnostech nabíječky (**Konfigurovat**) zapněte **Povolit experimentální ovládání** (výchozí stav je vypnuto) a u SUN-EVSE22K01 nastavte počet připojených fází (3 nebo 1). Pak zapněte entity, které chcete; obě jsou ve výchozím stavu vypnuté: **Charging Allowed (Experimental)** nabíjení zastaví a spustí, **Charging Current Limit (Experimental)** nastaví proud 6–16 A (11K01) nebo 6–32 A (22K01). Při zastaveném nabíjení se proud jen zapamatuje pro další spuštění.
+
+- Zapisuje se jen registr 18 (limit výkonu ve wattech, `0` = stop), na kterém se shodují všechny tři komunitní zdroje. Ampéry se přepočítávají při 230 V na fázi, skutečný proud se proto mírně liší.
+- Funguje jen v režimu **WiFi**. V režimu LoRa limit určuje střídač, a příkazy se proto odmítnou.
+- Každý příkaz zapíše nejvýš jednou a hodnotu zpětně přečte. Když ji nabíječka nepotvrdí, zobrazí se chyba a zápis se neopakuje. Pravidelné čtení nikdy nezapisuje.
+- Po restartu Home Assistantu se zastaveným nabíjením začne další spuštění na 6 A, pokud předtím nenastavíte jiný proud.
+- Zkušenost komunity: zastavená nabíječka nemusí zaznamenat nově připojené vozidlo a některá vozidla po takovém zastavení hlásí chybu.
+- Vypnutí volby obě entity odstraní, ale nastavení nabíječky nezmění: poslední limit v ní zůstane.
 
 ### Upozornění
 

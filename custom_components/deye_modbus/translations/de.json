@@ -15,7 +15,7 @@
       },
       "charger": {
         "title": "Deye-Wallbox verbinden",
-        "description": "Die Wallbox wird über ihren eigenen WLAN-Logger angesprochen. Gib die Seriennummer des Loggers ein: Sie steht in den Geräteinformationen auf der Webseite des Loggers, die sich öffnet, wenn du die IP-Adresse der Wallbox im Browser eingibst. Der Port ist normalerweise 8899. Die Modbus-Geräte-ID wird automatisch erkannt.",
+        "description": "Die Wallbox wird über ihren eigenen WLAN-Logger angesprochen. Gib die Seriennummer des Loggers ein: Sie steht in den Geräteinformationen auf der Webseite des Loggers, die sich öffnet, wenn du die IP-Adresse der Wallbox im Browser eingibst. Der Port ist normalerweise 8899. Die Modbus-Geräte-ID wird automatisch erkannt. Die Wallbox wird nur ausgelesen, solange du nicht später in den Optionen die experimentelle Steuerung auf eigene Gefahr aktivierst.",
         "data": {
           "logger_serial": "Seriennummer des Loggers"
         }
@@ -42,6 +42,16 @@
           "parity": "Parität (RTU über TCP)",
           "stopbits": "Stoppbits (RTU über TCP)",
           "write_mode": "Funktionscode zum Schreiben der Steuerelemente (fc16 für Deye empfohlen / fc06 veraltet)"
+        }
+      },
+      "charger": {
+        "title": "Optionen der Wallbox",
+        "description": "⚠️ EXPERIMENTELLE STEUERUNG – AUF EIGENE GEFAHR. Sie beruht auf Registern, die die Community ermittelt hat, nicht auf einer Spezifikation von Deye, und wurde vom Autor nicht an einer echten Wallbox geprüft; er übernimmt keine Haftung für Schäden. Nach dem Aktivieren gibt es zwei standardmäßig deaktivierte Entitäten: Start/Stopp und Stromgrenze. Sie funktionieren nur im WiFi-Modus der Wallbox. Der Strom muss zu Kabel, Leitungsschutzschalter und Fahrzeug passen. Verlasse dich nicht darauf als Sicherheitsabschaltung.",
+        "data": {
+          "model": "Wallbox-Modell",
+          "scan_interval": "Abfrageintervall (s)",
+          "experimental_control": "Experimentelle Steuerung aktivieren (auf eigene Gefahr)",
+          "charger_phases": "Angeschlossene Phasen der Wallbox (SUN-EVSE11K01: immer 3)"
         }
       }
     },
