@@ -1,8 +1,8 @@
 """Load the integration's pure-Python modules without Home Assistant.
 
 ``custom_components/deye_modbus/__init__.py`` imports Home Assistant, so the
-modules under test are loaded straight from their files instead. ``models.py``
-and ``tou.py`` have no dependencies; ``coordinator.py`` only needs a couple of
+modules under test are loaded straight from their files instead. ``models.py``,
+``optional.py`` and ``tou.py`` have no dependencies; ``coordinator.py`` only needs a couple of
 Home Assistant and pymodbus names, which are stubbed here.
 """
 from __future__ import annotations
@@ -84,6 +84,11 @@ def models():
 @pytest.fixture(scope="session")
 def tou():
     return _load("tou")
+
+
+@pytest.fixture(scope="session")
+def optional():
+    return _load("optional")
 
 
 @pytest.fixture(scope="session")

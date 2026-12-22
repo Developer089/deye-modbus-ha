@@ -1,0 +1,72 @@
+"""Remote control block of the three-phase map (registers 1100-1111)."""
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+REMOTE = {
+    "remote_mode": 1100,
+    "remote_mode_watchdog_time": 1101,
+    "remote_inverter_output_power_control_mode": 1104,
+    "remote_battery_control_mode": 1105,
+    "remote_ac_power_control_mode": 1106,
+    "remote_battery_constant_power": 1109,
+    "remote_battery_soc": 1110,
+    "remote_setting_inv_output_power_3phase": 1111,
+}
+
+
+@pytest.fixture
+def remote(controls):
+    return {c["unique_id"]: c for c in controls if c["address"] >= 1100}
+
+
+def test_addresses(remote):
+    assert {uid: c["address"] for uid, c in remote.items()} == REMOTE
+
+
+def test_disabled_and_optional(remote):
+    for uid, control in remote.items():
+        assert control["enabled_default"] is False, uid
+        assert control["optional"] is True, uid
+
+
+def test_watchdog_cannot_be_switched_off(remote):
+    watchdog = remote["remote_mode_watchdog_time"]
+    assert (watchdog["min"], watchdog["max"]) == (10, 18000)
+
+
+def test_setpoints_use_tenths_of_a_percent(remote):
+    for uid in ("remote_battery_constant_power", "remote_battery_soc", "remote_setting_inv_output_power_3phase"):
+        assert remote[uid]["write_factor"] == 10, uid
+    assert not remote["remote_battery_soc"].get("signed")
+    assert remote["remote_battery_constant_power"]["signed"] is True
+
+
+def test_readbacks_follow_enabled_entities(optional, controls):
+    sensors = [{"unique_id": c["read_unique_id"]} for c in controls]
+    none_enabled = optional.drop_unused_readbacks(sensors, controls, lambda c: False)
+    assert len(none_enabled) == len(sensors) - len(REMOTE)
+    one_enabled = optional.drop_unused_readbacks(sensors, controls, lambda c: c["unique_id"] == "remote_mode")
+    assert {"unique_id": "rb_remote_mode"} in one_enabled
+    assert len(one_enabled) == len(none_enabled) + 1
+
+
+def test_failed_optional_read_keeps_the_poll(coordinator_module):
+    reg = coordinator_module.RegisterDef
+    coord = coordinator_module.DeyeModbusCoordinator(
+        hass=None, host="localhost", port=502, unit_id=1, scan_interval=15,
+        registers=[
+            reg(name="SOC", unique_id="soc", address=588),
+            reg(name="RB", unique_id="rb", address=1100, optional=True),
+        ],
+    )
+
+    async def read(address, count):
+        if address >= 1100:
+            raise TimeoutError
+        return [55] * count
+
+    coord._read_holding = read
+    assert asyncio.run(coord._async_update_data()) == {"soc": 55}
