@@ -1,5 +1,7 @@
 # Deye Modbus for Home Assistant
 
+**English** · [Česky](#česky) · [Deutsch](README.de.md)
+
 Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required.
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
@@ -270,6 +272,8 @@ This integration is free and open source. If it saves you time, you can [buy me 
 ---
 
 ## Česky
+
+[English](#deye-modbus-for-home-assistant) · **Česky** · [Deutsch](README.de.md)
 
 **Deye Modbus pro Home Assistant** je lokální integrace pro **třífázové hybridní měniče Deye** (řada SUN-\*K-SG04LP3 / SG05LP3, včetně SUN-12K-SG05LP3), **experimentálně** i pro jednofázové hybridy (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Komunikuje přímo přes Modbus TCP s WiFi/LAN loggerem měniče (výchozí port **8899**) nebo s převodníkem RS485↔TCP (obvykle port **502**). Nepotřebuje cloud ani účet SolarMAN — vše probíhá ve vaší síti.
 

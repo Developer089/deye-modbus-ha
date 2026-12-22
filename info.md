@@ -1,6 +1,6 @@
 # Deye Modbus (Hybrid Inverter)
 
-🇬🇧 [English](#english) · 🇨🇿 [Česky](#česky)
+🇬🇧 [English](#english) · 🇨🇿 [Česky](#česky) · 🇩🇪 [Deutsch](#deutsch)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/developer089)
 
@@ -76,6 +76,42 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 
 Integrace je zdarma a s otevřeným kódem. Pokud vám ušetřila čas, můžete mi [koupit kávu](https://buymeacoffee.com/developer089) — je to zcela dobrovolné.
 
+## Deutsch
+
+Lokale Home-Assistant-Integration für **dreiphasige Deye-Hybridwechselrichter** – Baureihen SUN-\*K-SG04LP3 / SG05LP3, einschließlich **SUN-12K-SG05LP3** – sowie **experimentell** für einphasige Hybridgeräte (SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Sie spricht direkt per **Modbus TCP** mit dem Wechselrichter, entweder über den WLAN-/LAN-Logger von Deye (Standardport **8899**) oder über ein RS485-zu-TCP-Gateway (Port **502**). Ohne Cloud, ohne SolarMAN-Konto.
+
+### Das bekommst du
+
+- **100 % lokal** – keine Daten verlassen dein Netzwerk, und alles funktioniert auch ohne Internet.
+- **Sensoren:** PV-Strings, Batterie (SOC, Spannung, Leistung, Temperatur), Netzbezug und Netzeinspeisung, Netz-, Wechselrichter- und Lastwerte je Phase, Temperaturen sowie Tages- und Gesamtzähler für das Energie-Dashboard.
+- **Steuerelemente wie auf dem Display des Wechselrichters:** Betriebsmodus, Energy Pattern, Solar Sell, maximale Einspeise- und Solarleistung, Lade- und Entladestrom, Spannungs- und SOC-Grenzen der Batterie, Laden aus Netz und Generator, Smart Load, Peak Shaving.
+- **Time of Use:** Hauptschalter, Wochentage und 6 Zeitfenster mit Beginn und Ende, Leistung, Zielspannung / SOC und Ladequelle.
+- **Geführte Einrichtung:** Modell wählen, dann Host, Port, Geräte-ID und Abfrageintervall eingeben. Übertragung (Modbus TCP oder RTU über TCP), Adress-Offset und Funktionscode zum Schreiben stehen in den Optionen.
+- **Aktionen** `write_register`, `write_registers` und `write_u32` für alles, was die Entitäten nicht abdecken.
+
+Selten genutzte Entitäten (PV3/PV4, Details je Phase, Netzschutzgrenzen) sind **standardmäßig deaktiviert** – aktiviere sie in den Einstellungen der Entität.
+
+### Unterstützte Modelle
+
+- Deye SUN-5K / 6K / 8K / 10K / 12K / 15K-SG05LP3 (dreiphasig)
+- Deye SUN-5/6/8/10/12K-SG05LP3 (dreiphasig, allgemein)
+- Deye SUN-5/6/8/10/12K-SG04LP3 (dreiphasig)
+- Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (einphasig) – **experimentell**, noch nicht an einem echten Wechselrichter getestet; alle Steuerelemente sind standardmäßig deaktiviert. Rückmeldungen willkommen.
+
+### Schnellstart
+
+1. Über den Marketplace installieren (vor Home Assistant 2026.11 über HACS), dann **Home Assistant neu starten**.
+2. **Einstellungen ▸ Geräte & Dienste ▸ Integration hinzufügen → „Deye Modbus“**.
+3. Modell wählen und IP-Adresse des Loggers (z. B. `192.168.x.x`), Port (`8899` für den Deye-Logger, `502` für ein RS485↔TCP-Gateway), Modbus-Geräte-ID (`1`) und Abfrageintervall eingeben.
+
+> Der Wechselrichter akzeptiert nur **eine Modbus-Verbindung gleichzeitig**. Die Integration kollidiert daher mit der SolarMAN-Cloud und anderen Modbus-Clients am selben Port.
+
+> Steuerelemente schreiben direkt in die Einstellungen des Wechselrichters. Die Integration kennt die sicheren Grenzen deiner Batterie nicht – prüfe jeden Wert, bevor du ihn änderst.
+
+### Unterstützung
+
+Die Integration ist kostenlos und quelloffen. Wenn sie dir Zeit spart, kannst du mir [einen Kaffee spendieren](https://buymeacoffee.com/developer089) – völlig freiwillig.
+
 ---
 
-Full entity list, options, services and troubleshooting: [README](https://github.com/Developer089/deye-modbus-ha).
+Full entity list, options, services and troubleshooting: [README](https://github.com/Developer089/deye-modbus-ha) · [Deutsch](https://github.com/Developer089/deye-modbus-ha/blob/main/README.de.md).
