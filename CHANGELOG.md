@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.3.0 — unreleased
+
+### Added
+- **Remote control** entities for three-phase inverters, registers 1100–1111 of protocol V105.4 (#11, thanks @mk-devs): remote mode, watchdog, control modes and battery power / SOC / output power setpoints. They override work mode and time of use, so all of them are disabled by default. Write order: remote mode (1100) first, then the watchdog (1101).
+- Register maps can mark controls as `optional`: their registers are only polled while the entity is enabled, and a failed read does not affect the other entities.
+
+## 0.2.0
 
 ### Added
 - Model choices for the SUN-5K, 6K, 8K, 10K and 15K-SG05LP3 (#12). They use the same register map as the 12K, with control limits taken from the Deye datasheets: battery charge/discharge, grid charge and generator charge current max 120 / 135 / 190 / 210 / 240 / 280 A (5K … 15K). The 15K also allows up to 24000 W for *Max Solar Power* and 18000 W for the other power settings.

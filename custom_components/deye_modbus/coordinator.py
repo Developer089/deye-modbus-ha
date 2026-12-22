@@ -62,6 +62,7 @@ class RegisterDef:
     enabled_default: bool = True             # entity_registry_enabled_default
     precision: int | None = None             # suggested_display_precision (decimals)
     entity_category: str | None = None       # "diagnostic" for informational sensors
+    optional: bool = False                   # not on every firmware; a failed read is not an error
 
 
 class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -155,11 +156,17 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             try:
                 result: dict[str, Any] = {}
                 inputs = [r for r in self._registers if r.register_type == "input"]
-                holdings = [r for r in self._registers if r.register_type != "input"]
+                holdings = [r for r in self._registers if r.register_type != "input" and not r.optional]
+                optional = [r for r in self._registers if r.register_type != "input" and r.optional]
                 if holdings:
                     await self._read_grouped(holdings, result, self._read_holding)
                 if inputs:
                     await self._read_grouped(inputs, result, self._read_input)
+                if optional:
+                    try:
+                        await self._read_grouped(optional, result, self._read_holding)
+                    except Exception as err:  # noqa: BLE001 - the rest of the poll is still good
+                        _LOGGER.debug("Reading optional registers failed: %s", err)
                 return result
             except Exception as err:  # noqa: BLE001
                 raise UpdateFailed(err) from err

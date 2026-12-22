@@ -19,6 +19,7 @@ from .const import (
 from .coordinator import DeyeModbusCoordinator, RegisterDef
 from .mapping import load_register_mapping
 from .models import apply_model_limits
+from .optional import drop_unused_readbacks
 from .tou import derive_tou_end_controls
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ _REGISTER_FIELDS = {
     "name", "unique_id", "register_type", "address", "count", "scale", "offset",
     "unit_of_measurement", "device_class", "state_class", "signed", "word_order",
     "options", "mask", "icon", "enabled_default", "precision", "entity_category",
-    "high_address",
+    "high_address", "optional",
 }
 
 
@@ -79,10 +80,22 @@ def _auto_inject_readbacks(sensors: list[dict], controls: list[dict]) -> tuple[l
                     "unique_id": rb_uid, "register_type": "holding",
                     "address": int(addr), "count": 1, "scale": 1.0,
                     "enabled_default": False,
+                    "optional": bool(c.get("optional", False)),
                 })
                 sensor_uids.add(rb_uid)
             c["read_unique_id"] = rb_uid
     return sensors, controls
+
+
+def _control_is_enabled(hass: HomeAssistant, entry: ConfigEntry, control: dict) -> bool:
+    """Whether the control's entity exists and is not disabled."""
+    platform = _CONTROL_PLATFORM.get(control.get("type"))
+    if not platform:
+        return False
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{control['unique_id']}")
+    reg_entry = registry.async_get(entity_id) if entity_id else None
+    return reg_entry is not None and reg_entry.disabled_by is None
 
 
 def _migrate_entity_registry(hass: HomeAssistant, entry: ConfigEntry, controls: list[dict]) -> None:
@@ -136,6 +149,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     sensors_cfg = list(mapping.get("sensors", []))
     controls_cfg = list(mapping.get("controls", []))
     sensors_cfg, controls_cfg = _auto_inject_readbacks(sensors_cfg, controls_cfg)
+    sensors_cfg = drop_unused_readbacks(
+        sensors_cfg, controls_cfg, lambda c: _control_is_enabled(hass, entry, c)
+    )
     controls_cfg = apply_model_limits(controls_cfg, model_key)
     controls_cfg += derive_tou_end_controls(controls_cfg)
     _LOGGER.info("Deye map path: %s (%s sensors, %s controls)",
