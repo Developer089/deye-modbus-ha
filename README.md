@@ -2,7 +2,7 @@
 
 **English** · [Česky](#česky) · [Deutsch](README.de.md)
 
-Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required.
+Local Home Assistant integration for **Deye three-phase hybrid inverters** (SUN-\*K-SG04LP3 / SG05LP3 family, including the SUN-12K-SG05LP3), with **experimental** support for single-phase hybrids (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). It talks Modbus TCP directly to the inverter's WiFi/LAN logger or an RS485-to-TCP gateway — no cloud, no SolarMAN account required. The **Deye SUN-EVSE** EV chargers can be added as a separate, read-only device ([experimental](#ev-chargers-sun-evse--experimental-read-only)).
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
@@ -131,6 +131,23 @@ Single-phase Deye hybrids (device type `0x0003`) use a **different register layo
 - **Every control is disabled by default.** Enable only the ones you need, and compare their value with the inverter's screen before changing anything.
 
 The register layout comes from public sources: Deye's Modbus protocol for single-phase hybrids (V118, as referenced by [ha-solarman](https://github.com/davidrapan/ha-solarman)), the single-phase definitions of [kellerza/sunsynk](https://github.com/kellerza/sunsynk), and a community fork of this integration that already reads LP1 inverters.
+
+### EV chargers (SUN-EVSE) — experimental, read-only
+
+| Model key | Label |
+|-----------|-------|
+| `sun_evse11k01` | Deye SUN-EVSE11K01 (EV charger, read-only, experimental) |
+| `sun_evse22k01` | Deye SUN-EVSE22K01 (EV charger, read-only, experimental) |
+
+The charger is a **device of its own**: add the integration a second time and pick the charger model. It is read through the charger's own WiFi logger, not through the inverter.
+
+1. Connect the charger to your WiFi. Reading works in both of its communication modes, WiFi and LoRa.
+2. Enter the charger's IP address and port `8899`. The *Modbus unit ID* field is ignored; the integration finds the right one (162 or 3).
+3. In the next step enter the **logger serial number**, shown under device information on the logger's web page (open the charger's IP address in a browser).
+
+You get the charging state, power, current and voltage per phase, total power, the power limit, energy today and in total (the total in whole kWh), communication mode and rated power. Charging start mode, fault code, relay temperatures and grid voltage L2/L3 are disabled by default.
+
+**There are no controls.** Deye has not published a Modbus specification for the chargers. The registers (`maps/sun_evse.yaml`) were reverse engineered by the community and confirmed on several 11K01 and 22K01 units with the **EU-AC** suffix: [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) and [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local). The **EU-EC** variant has not been confirmed yet. The maintainer has not tested the map on a real charger, so please [report](https://github.com/Developer089/deye-modbus-ha/issues/8) what works.
 
 ---
 
@@ -267,6 +284,8 @@ This integration is free and open source. If it saves you time, you can [buy me 
 - Architecture modeled on a **Growatt Modbus** Home Assistant integration (coordinator + YAML-driven register map pattern).
 - Register map derived from **Deye's official Modbus protocol documentation** for the three-phase energy-storage (hybrid) inverters.
 - Single-phase map cross-checked against [kellerza/sunsynk](https://github.com/kellerza/sunsynk), [ha-solarman](https://github.com/davidrapan/ha-solarman) and a community fork of this integration.
+- Remote control registers contributed by [@mk-devs](https://github.com/mk-devs).
+- EV charger registers from the community work in [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) and [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local).
 - Built on [`pymodbus`](https://github.com/pymodbus-dev/pymodbus).
 
 ---
@@ -326,6 +345,12 @@ Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátě
 ### Jednofázové měniče (LP1) — experimentální
 
 Mapa pro jednofázové hybridy (`sun_1ph_hybrid.yaml`) je **experimentální**: autor ji zatím nevyzkoušel na skutečném měniči, **prosíme o zpětnou vazbu** v [issues](https://github.com/Developer089/deye-modbus-ha/issues). Jednofázové měniče mají jiné rozložení registrů než třífázové (např. TOU sloty jsou v registrech 250–279). Všechny ovládací prvky jsou proto ve výchozím stavu **vypnuté** — zapněte jen ty, které potřebujete, a před změnou porovnejte hodnotu s displejem měniče.
+
+### Nabíječky (SUN-EVSE) — experimentální, jen pro čtení
+
+Nabíječky **SUN-EVSE11K01 a SUN-EVSE22K01** se přidávají jako **samostatné zařízení**: přidejte integraci podruhé a zvolte model nabíječky. Data se čtou přes vlastní WiFi logger nabíječky, ne přes měnič. Zadejte IP adresu nabíječky a port `8899` (Modbus unit ID se zjistí samo) a v dalším kroku **sériové číslo loggeru** z informací o zařízení na jeho webové stránce. Čtení funguje v režimu WiFi i LoRa.
+
+K dispozici je stav nabíjení, celkový výkon, výkon, proud a napětí po fázích, limit výkonu a energie za den i celkem (celková po celých kWh). **Ovládání chybí záměrně:** Deye pro nabíječky nezveřejnil specifikaci Modbus. Registry zjistila komunita reverzním inženýrstvím a potvrdila je na více kusech 11K01 a 22K01 v provedení **EU-AC** ([ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202), [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local)); provedení **EU-EC** zatím potvrzené není. Autor mapu nevyzkoušel na skutečné nabíječce, [dejte prosím vědět](https://github.com/Developer089/deye-modbus-ha/issues/8), co funguje.
 
 ### Upozornění
 

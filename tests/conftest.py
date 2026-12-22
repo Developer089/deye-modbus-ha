@@ -1,13 +1,13 @@
 """Load the integration's pure-Python modules without Home Assistant.
 
 ``custom_components/deye_modbus/__init__.py`` imports Home Assistant, so the
-modules under test are loaded straight from their files instead. ``models.py``,
-``optional.py`` and ``tou.py`` have no dependencies; ``coordinator.py`` only needs a couple of
+modules under test are imported from a stand-in package instead. ``models.py``,
+``optional.py``, ``solarman_v5.py`` and ``tou.py`` have no dependencies; ``coordinator.py`` only needs a couple of
 Home Assistant and pymodbus names, which are stubbed here.
 """
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import sys
 import types
 from pathlib import Path
@@ -58,11 +58,13 @@ def _install_stubs() -> None:
 
 
 def _load(name: str):
-    spec = importlib.util.spec_from_file_location(f"deye_modbus_{name}", PACKAGE_DIR / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module  # dataclasses look the module up by name
-    spec.loader.exec_module(module)
-    return module
+    # A bare package object lets the modules import each other relatively
+    # without running the integration's __init__.py.
+    if "deye_modbus" not in sys.modules:
+        package = types.ModuleType("deye_modbus")
+        package.__path__ = [str(PACKAGE_DIR)]
+        sys.modules["deye_modbus"] = package
+    return importlib.import_module(f"deye_modbus.{name}")
 
 
 def _with_readbacks(register_map: dict) -> list[dict]:
@@ -89,6 +91,11 @@ def tou():
 @pytest.fixture(scope="session")
 def optional():
     return _load("optional")
+
+
+@pytest.fixture(scope="session")
+def solarman_v5():
+    return _load("solarman_v5")
 
 
 @pytest.fixture(scope="session")

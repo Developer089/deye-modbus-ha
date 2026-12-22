@@ -2,12 +2,12 @@
 
 [English](README.md) · [Česky](README.md#česky) · **Deutsch**
 
-Lokale Home-Assistant-Integration für **dreiphasige Deye-Hybridwechselrichter** (Baureihen SUN-\*K-SG04LP3 / SG05LP3, einschließlich SUN-12K-SG05LP3), mit **experimenteller** Unterstützung für einphasige Hybridgeräte (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Sie spricht per Modbus TCP direkt mit dem WLAN-/LAN-Logger des Wechselrichters oder mit einem RS485-zu-TCP-Gateway – ohne Cloud und ohne SolarMAN-Konto.
+Lokale Home-Assistant-Integration für **dreiphasige Deye-Hybridwechselrichter** (Baureihen SUN-\*K-SG04LP3 / SG05LP3, einschließlich SUN-12K-SG05LP3), mit **experimenteller** Unterstützung für einphasige Hybridgeräte (SUN-\*K-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1). Sie spricht per Modbus TCP direkt mit dem WLAN-/LAN-Logger des Wechselrichters oder mit einem RS485-zu-TCP-Gateway – ohne Cloud und ohne SolarMAN-Konto. Die Wallboxen **Deye SUN-EVSE** lassen sich als eigenes, nur lesbares Gerät hinzufügen ([experimentell](#wallboxen-sun-evse--experimentell-nur-lesend)).
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Integration](https://img.shields.io/badge/type-local__polling-brightgreen.svg)](#)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/developer089)
-[![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)
+[![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/de/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)
 
 > Dies ist ein **benutzerdefiniertes Repository**. Es ist (noch) nicht im Standardkatalog enthalten und wird deshalb per Link hinzugefügt – siehe [Installation](#installation).
 
@@ -17,7 +17,7 @@ Lokale Home-Assistant-Integration für **dreiphasige Deye-Hybridwechselrichter**
 
 SolarML ist ein Add-on für Home Assistant, das Batteriespeicher, Wechselrichter, Wallbox und Warmwasserbereitung anhand von PV-Prognose, Hausverbrauch und Strompreisen plant und steuert. Bei dreiphasigen Deye-Niedervolt-Hybridgeräten (Baureihe SG04LP3) nutzt es derzeit eine eigene Modbus-Verbindung zum Wechselrichter und nicht die Entitäten dieser Integration: Es plant das Laden aus dem Netz, das Halten der Batterie und den Verkauf über die Time-of-Use-Tabelle des Wechselrichters. Das Auslesen ist an einem echten Wechselrichter geprüft, die Steuerung wird noch validiert. Diese Integration bleibt ohne SolarML uneingeschränkt nutzbar.
 
-Wir suchen Pilottester mit Deye-Wechselrichtern. **[Am Pilotprogramm teilnehmen →](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)**
+Wir suchen Pilottester mit Deye-Wechselrichtern. **[Am Pilotprogramm teilnehmen →](https://solarml.cz/de/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)**
 
 ---
 
@@ -133,6 +133,23 @@ Einphasige Deye-Hybridgeräte (Gerätetyp `0x0003`) haben eine **andere Register
 - **Alle Steuerelemente sind standardmäßig deaktiviert.** Aktiviere nur, was du brauchst, und vergleiche den Wert mit dem Display des Wechselrichters, bevor du etwas änderst.
 
 Die Registeraufteilung stammt aus öffentlichen Quellen: dem Deye-Modbus-Protokoll für einphasige Hybridgeräte (V118, wie von [ha-solarman](https://github.com/davidrapan/ha-solarman) referenziert), den einphasigen Definitionen von [kellerza/sunsynk](https://github.com/kellerza/sunsynk) und einem Community-Fork dieser Integration, der bereits LP1-Wechselrichter ausliest.
+
+### Wallboxen (SUN-EVSE) – experimentell, nur lesend
+
+| Modellschlüssel | Bezeichnung |
+|-----------------|-------------|
+| `sun_evse11k01` | Deye SUN-EVSE11K01 (Wallbox, nur lesend, experimentell) |
+| `sun_evse22k01` | Deye SUN-EVSE22K01 (Wallbox, nur lesend, experimentell) |
+
+Die Wallbox ist ein **eigenes Gerät**: Füge die Integration ein zweites Mal hinzu und wähle das Wallbox-Modell. Ausgelesen wird sie über ihren eigenen WLAN-Logger, nicht über den Wechselrichter.
+
+1. Verbinde die Wallbox mit deinem WLAN. Das Auslesen funktioniert in beiden Kommunikationsmodi, WiFi und LoRa.
+2. Gib die IP-Adresse der Wallbox und Port `8899` ein. Das Feld *Modbus-Geräte-ID* wird ignoriert; die Integration findet die richtige ID (162 oder 3) selbst.
+3. Gib im nächsten Schritt die **Seriennummer des Loggers** ein. Sie steht in den Geräteinformationen auf der Webseite des Loggers (IP-Adresse der Wallbox im Browser öffnen).
+
+Verfügbar sind Ladezustand, Leistung, Strom und Spannung je Phase, Gesamtleistung, Leistungsgrenze, Energie heute und gesamt (gesamt in ganzen kWh), Kommunikationsmodus und Nennleistung. Startmodus, Fehlercode, Relaistemperaturen und die Netzspannung L2/L3 sind standardmäßig deaktiviert.
+
+**Steuerelemente gibt es nicht.** Deye hat für die Wallboxen keine Modbus-Spezifikation veröffentlicht. Die Register (`maps/sun_evse.yaml`) hat die Community per Reverse Engineering ermittelt und an mehreren 11K01 und 22K01 mit dem Zusatz **EU-AC** bestätigt: [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) und [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local). Die Variante **EU-EC** ist noch nicht bestätigt. Der Maintainer hat die Karte nicht an einer echten Wallbox getestet – bitte [melde](https://github.com/Developer089/deye-modbus-ha/issues/8), was funktioniert.
 
 ---
 
@@ -270,4 +287,5 @@ Die Integration ist kostenlos und quelloffen. Wenn sie dir Zeit spart, kannst du
 - Registerkarte auf Grundlage der **offiziellen Modbus-Dokumentation von Deye** für dreiphasige Energiespeicher-Wechselrichter (Hybrid).
 - Einphasige Karte abgeglichen mit [kellerza/sunsynk](https://github.com/kellerza/sunsynk), [ha-solarman](https://github.com/davidrapan/ha-solarman) und einem Community-Fork dieser Integration.
 - Fernsteuerungsregister von [@mk-devs](https://github.com/mk-devs).
+- Wallbox-Register aus der Community-Arbeit in [ha-solarman #1073](https://github.com/davidrapan/ha-solarman/pull/1073), [evcc](https://github.com/evcc-io/evcc/pull/34202) und [deye-solarman-evse-local](https://github.com/bobantonbob/deye-solarman-evse-local).
 - Basiert auf [`pymodbus`](https://github.com/pymodbus-dev/pymodbus).

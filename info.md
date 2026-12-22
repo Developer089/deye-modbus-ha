@@ -3,6 +3,7 @@
 🇬🇧 [English](#english) · 🇨🇿 [Česky](#česky) · 🇩🇪 [Deutsch](#deutsch)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/developer089)
+[![SolarML pilot](https://img.shields.io/badge/SolarML-join%20the%20pilot-F7B500.svg)](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)
 
 ## English
 
@@ -25,6 +26,7 @@ Rarely used entities (PV3/PV4, per-phase detail, grid protection limits) ship **
 - Deye SUN-5/6/8/10/12K-SG05LP3 (3-phase hybrid, generic)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (3-phase hybrid)
 - Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (1-phase hybrid) — **experimental**, not yet tested on a real inverter; all controls ship disabled. Feedback welcome.
+- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (EV charger, added as a separate device) — **experimental, read-only**.
 
 ### Quick start
 
@@ -35,6 +37,10 @@ Rarely used entities (PV3/PV4, per-phase detail, grid protection limits) ship **
 > The inverter accepts only **one Modbus connection at a time**, so this conflicts with SolarMAN cloud logging and other Modbus pollers on the same port.
 
 > Controls write directly to the inverter's settings. The integration does not know your battery's safe limits — check a value before you change it.
+
+### Smarter control with SolarML (pilot program)
+
+SolarML is an add-on for Home Assistant that plans and controls your battery, inverter, EV charger and water heating from the PV forecast, your consumption and electricity prices. We're looking for pilot testers with Deye inverters; control is still being validated. This integration stays fully usable without it. **[Join the pilot →](https://solarml.cz/en/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)**
 
 ### Support
 
@@ -61,6 +67,7 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 - Deye SUN-5/6/8/10/12K-SG05LP3 (třífázový hybridní, obecný)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (třífázový hybridní)
 - Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (jednofázový hybridní) — **experimentální**, zatím nevyzkoušeno na skutečném měniči; všechny ovládací prvky jsou ve výchozím stavu vypnuté. Prosíme o zpětnou vazbu.
+- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (nabíječka, přidává se jako samostatné zařízení) — **experimentální, jen pro čtení**.
 
 ### Rychlý start
 
@@ -71,6 +78,10 @@ Málo používané entity (PV3/PV4, detaily po fázích, ochranné meze sítě) 
 > Střídač přijímá jen **jedno Modbus spojení najednou**, takže integrace koliduje s cloudovým logováním SolarMAN a s dalšími Modbus klienty na stejném portu.
 
 > Ovládací prvky zapisují přímo do nastavení střídače. Integrace nezná bezpečné meze vaší baterie — hodnotu si před změnou zkontrolujte.
+
+### Chytřejší řízení se SolarML (pilotní program)
+
+SolarML je doplněk pro Home Assistant, který podle předpovědi výroby, spotřeby domácnosti a cen elektřiny plánuje a řídí baterii, střídač, nabíječku auta a ohřev vody. Hledáme pilotní testery se střídači Deye; řízení se zatím ověřuje. Integrace je plně použitelná i bez SolarML. **[Zapojit se do pilotu →](https://solarml.cz/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)**
 
 ### Podpora
 
@@ -97,6 +108,7 @@ Selten genutzte Entitäten (PV3/PV4, Details je Phase, Netzschutzgrenzen) sind *
 - Deye SUN-5/6/8/10/12K-SG05LP3 (dreiphasig, allgemein)
 - Deye SUN-5/6/8/10/12K-SG04LP3 (dreiphasig)
 - Deye SUN-xK-SG01LP1 / SG03LP1 / SG04LP1 / SG05LP1 (einphasig) – **experimentell**, noch nicht an einem echten Wechselrichter getestet; alle Steuerelemente sind standardmäßig deaktiviert. Rückmeldungen willkommen.
+- Deye SUN-EVSE11K01 / SUN-EVSE22K01 (Wallbox, wird als eigenes Gerät hinzugefügt) – **experimentell, nur lesend**.
 
 ### Schnellstart
 
@@ -107,6 +119,10 @@ Selten genutzte Entitäten (PV3/PV4, Details je Phase, Netzschutzgrenzen) sind *
 > Der Wechselrichter akzeptiert nur **eine Modbus-Verbindung gleichzeitig**. Die Integration kollidiert daher mit der SolarMAN-Cloud und anderen Modbus-Clients am selben Port.
 
 > Steuerelemente schreiben direkt in die Einstellungen des Wechselrichters. Die Integration kennt die sicheren Grenzen deiner Batterie nicht – prüfe jeden Wert, bevor du ihn änderst.
+
+### Intelligentere Steuerung mit SolarML (Pilotprogramm)
+
+SolarML ist ein Add-on für Home Assistant, das Batteriespeicher, Wechselrichter, Wallbox und Warmwasserbereitung anhand von PV-Prognose, Verbrauch und Strompreisen plant und steuert. Wir suchen Pilottester mit Deye-Wechselrichtern; die Steuerung wird noch validiert. Die Integration bleibt ohne SolarML uneingeschränkt nutzbar. **[Am Pilotprogramm teilnehmen →](https://solarml.cz/de/pilot?utm_source=github&utm_medium=readme&utm_campaign=deye)**
 
 ### Unterstützung
 

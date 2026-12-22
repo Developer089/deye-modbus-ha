@@ -17,6 +17,7 @@ CONF_PARITY: Final = "parity"
 CONF_STOPBITS: Final = "stopbits"
 CONF_ADDR_OFFSET: Final = "address_offset"
 CONF_WRITE_MODE: Final = "write_mode"
+CONF_LOGGER_SERIAL: Final = "logger_serial"
 
 # --- Defaults ---
 # Deye WiFi/LAN loggers expose Modbus TCP on 8899 by default. Third-party
@@ -28,6 +29,12 @@ MIN_SCAN_SECONDS: Final = 5
 MAX_SCAN_SECONDS: Final = 300
 DEFAULT_TRANSPORT: Final = "tcp"
 DEFAULT_ADDR_OFFSET: Final = 0
+
+# EV chargers are reached through their own logger, which wraps Modbus in the
+# Solarman V5 protocol. They answer on one of these Modbus IDs.
+TRANSPORT_SOLARMAN_V5: Final = "solarman_v5"
+CHARGER_UNIT_IDS: Final = (162, 3)
+CHARGER_DEVICE_TYPE: Final = 0x0904
 
 # Function code used when a control entity writes a single 16-bit register.
 # Deye hybrid inverters (per the official Deye Modbus protocol document) only

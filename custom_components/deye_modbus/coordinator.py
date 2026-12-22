@@ -17,6 +17,8 @@ from typing import Any, List
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .solarman_v5 import SolarmanV5Client
+
 _LOGGER = logging.getLogger(__name__)
 
 try:
@@ -56,6 +58,7 @@ class RegisterDef:
     signed: bool = False
     word_order: str = "high_low"             # 32-bit word order: high_low | low_high
     high_address: int | None = None          # 32-bit value whose high word is not adjacent
+    sum_addresses: list[int] | None = None   # further 16-bit registers added to this one
     options: dict[int, str] | None = None    # enum mapping for sensors (0 -> "text")
     mask: int | None = None                  # bitmask applied to raw before sign/scale
     icon: str | None = None
@@ -80,6 +83,7 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         serial_params: dict | None = None,
         address_offset: int = 0,
         write_mode: str = "fc16",
+        logger_serial: int | None = None,
     ) -> None:
         super().__init__(
             hass, _LOGGER, name="deye_modbus coordinator",
@@ -93,6 +97,7 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._lock = asyncio.Lock()
         self._addr_off = int(address_offset or 0)
         self._write_mode = (write_mode or "fc16").lower()
+        self._logger_serial = logger_serial
         self._unit_kw: str | None = None
 
     def _addr(self, addr: int) -> int:
@@ -100,6 +105,8 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     # ------------------------------------------------------------------ client
     def _build_client(self):
+        if self._transport == "solarman_v5":
+            return SolarmanV5Client(self._host, self._port, int(self._logger_serial or 0))
         if self._transport != "rtutcp":
             try:
                 return AsyncModbusTcpClient(self._host, port=self._port, timeout=5)
@@ -177,6 +184,8 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         end = r.address + r.count
         if r.high_address is not None:
             end = max(end, int(r.high_address) + 1)
+        if r.sum_addresses:
+            end = max(end, *(int(a) + 1 for a in r.sum_addresses))
         return end
 
     async def _read_grouped(self, regs: list[RegisterDef], out: dict[str, Any], fn):
@@ -214,6 +223,10 @@ class DeyeModbusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         if r.count == 1:
             v = chunk[0]
+            for address in r.sum_addresses or ():
+                if not 0 <= address - start < len(raw):
+                    return None
+                v += raw[address - start]
             if r.mask is not None:
                 v &= r.mask
             if r.signed and v >= 0x8000:

@@ -12,10 +12,20 @@
           "unit_id": "Modbus unit ID (slave)",
           "scan_interval": "Scan interval (s)"
         }
+      },
+      "charger": {
+        "title": "Connect Deye EV charger",
+        "description": "The charger is reached through its own WiFi logger. Enter the logger's serial number: it is shown under device information on the logger's web page, which opens when you enter the charger's IP address in a browser. The port is normally 8899. The Modbus unit ID is detected automatically.",
+        "data": {
+          "logger_serial": "Logger serial number"
+        }
       }
     },
     "abort": {
-      "already_configured": "This inverter is already configured."
+      "already_configured": "This device is already configured."
+    },
+    "error": {
+      "cannot_connect": "No answer from the charger. Check the IP address, port and logger serial number, and that no other integration or app is connected to the logger."
     }
   },
   "options": {

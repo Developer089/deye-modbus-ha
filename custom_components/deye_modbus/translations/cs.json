@@ -12,10 +12,20 @@
           "unit_id": "Modbus unit ID (slave)",
           "scan_interval": "Interval čtení (s)"
         }
+      },
+      "charger": {
+        "title": "Připojit nabíječku Deye",
+        "description": "K nabíječce se připojuje přes její vlastní WiFi logger. Zadejte sériové číslo loggeru: najdete ho v informacích o zařízení na webové stránce loggeru, která se otevře po zadání IP adresy nabíječky do prohlížeče. Port je obvykle 8899. Modbus unit ID se zjistí automaticky.",
+        "data": {
+          "logger_serial": "Sériové číslo loggeru"
+        }
       }
     },
     "abort": {
-      "already_configured": "Tento střídač je již nakonfigurován."
+      "already_configured": "Toto zařízení je již nakonfigurováno."
+    },
+    "error": {
+      "cannot_connect": "Nabíječka neodpovídá. Zkontrolujte IP adresu, port a sériové číslo loggeru a to, že k loggeru není připojená jiná integrace nebo aplikace."
     }
   },
   "options": {

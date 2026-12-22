@@ -12,7 +12,7 @@ SENSOR_KEYS = {
     "name", "unique_id", "register_type", "address", "count", "scale", "offset",
     "unit_of_measurement", "device_class", "state_class", "signed", "word_order",
     "options", "mask", "icon", "enabled_default", "precision", "entity_category",
-    "high_address",
+    "high_address", "sum_addresses",
 }
 CONTROL_TYPES = {"switch", "select", "select32", "number", "number32", "time"}
 STATE_CLASSES = {None, "measurement", "total", "total_increasing"}

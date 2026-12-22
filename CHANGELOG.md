@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0
 
 ### Added
 - **Remote control** entities for three-phase inverters, registers 1100–1111 of protocol V105.4 (#11, thanks @mk-devs): remote mode, watchdog, control modes and battery power / SOC / output power setpoints. They override work mode and time of use, so all of them are disabled by default. Write order: remote mode (1100) first, then the watchdog (1101).
+- **Experimental, read-only** support for the Deye SUN-EVSE11K01 / SUN-EVSE22K01 EV chargers (#8), added as a separate device: charging state, power, current, voltage, power limit and energy. It reads the charger through its own WiFi logger (Solarman V5, port 8899) and needs the logger serial number. Deye has not published a specification; the registers come from community work confirmed on several EU-AC units. Not yet tested by the maintainer, feedback welcome.
 - German translation of the setup, options and actions, and a German README (`README.de.md`). The actions are now translated into Czech as well.
 - Register maps can mark controls as `optional`: their registers are only polled while the entity is enabled, and a failed read does not affect the other entities.
 

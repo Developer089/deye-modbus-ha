@@ -15,10 +15,11 @@ from .const import (
     CONF_BYTESIZE, DEFAULT_BYTESIZE, CONF_PARITY, DEFAULT_PARITY,
     CONF_STOPBITS, DEFAULT_STOPBITS, CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET,
     MIN_SCAN_SECONDS, MAX_SCAN_SECONDS, CONF_WRITE_MODE, DEFAULT_WRITE_MODE,
+    CONF_LOGGER_SERIAL, TRANSPORT_SOLARMAN_V5,
 )
 from .coordinator import DeyeModbusCoordinator, RegisterDef
 from .mapping import load_register_mapping
-from .models import apply_model_limits
+from .models import apply_model_limits, is_charger
 from .optional import drop_unused_readbacks
 from .tou import derive_tou_end_controls
 
@@ -41,7 +42,7 @@ _REGISTER_FIELDS = {
     "name", "unique_id", "register_type", "address", "count", "scale", "offset",
     "unit_of_measurement", "device_class", "state_class", "signed", "word_order",
     "options", "mask", "icon", "enabled_default", "precision", "entity_category",
-    "high_address", "optional",
+    "high_address", "optional", "sum_addresses",
 }
 
 
@@ -138,6 +139,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     transport = entry.options.get(CONF_TRANSPORT, entry.data.get(CONF_TRANSPORT, DEFAULT_TRANSPORT))
     addr_offset = entry.options.get(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)
     write_mode = entry.options.get(CONF_WRITE_MODE, DEFAULT_WRITE_MODE)
+    charger = is_charger(model_key)
+    if charger:
+        transport, addr_offset = TRANSPORT_SOLARMAN_V5, 0
     serial_params = {
         "baudrate": entry.options.get(CONF_BAUDRATE, DEFAULT_BAUDRATE),
         "bytesize": entry.options.get(CONF_BYTESIZE, DEFAULT_BYTESIZE),
@@ -164,7 +168,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = DeyeModbusCoordinator(
         hass, host, port, unit_id, registers, scan_interval,
         transport=transport, serial_params=serial_params, address_offset=addr_offset,
-        write_mode=write_mode,
+        write_mode=write_mode, logger_serial=entry.data.get(CONF_LOGGER_SERIAL),
     )
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = {
@@ -174,6 +178,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     _migrate_entity_registry(hass, entry, controls_cfg)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
+    if charger:
+        # Read-only, and the write actions must keep addressing the inverter.
+        return True
 
     async def _svc_write_register(call: ServiceCall):
         ok = await coordinator.write_single_register(int(call.data["address"]), int(call.data["value"]))
@@ -195,7 +204,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.services.async_register(DOMAIN, "write_register", _svc_write_register)
     hass.services.async_register(DOMAIN, "write_registers", _svc_write_registers)
     hass.services.async_register(DOMAIN, "write_u32", _svc_write_u32)
-    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
 
 
