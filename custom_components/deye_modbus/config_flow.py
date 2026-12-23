@@ -24,8 +24,13 @@ from .const import (
     CONF_WRITE_MODE, DEFAULT_WRITE_MODE, WRITE_MODES,
     CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
     CONF_LOGGER_SERIAL, CHARGER_UNIT_IDS, CHARGER_DEVICE_TYPE,
+    CONF_RATED_POWER, DEFAULT_RATED_POWER, MIN_RATED_POWER, MAX_RATED_POWER,
+    CONF_REMOTE_POWER_UNIT, REMOTE_POWER_UNITS,
 )
-from .models import MODELS, model_options, charger_phases, get_model, is_charger, DEFAULT_MODEL
+from .models import (
+    MODELS, model_options, charger_phases, default_remote_power_unit,
+    get_model, is_charger, DEFAULT_MODEL,
+)
 from .solarman_v5 import SolarmanV5Client, SolarmanV5Error
 
 _LOGGER = logging.getLogger(__name__)
@@ -157,6 +162,16 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         model = str(self._entry_default(CONF_MODEL, DEFAULT_MODEL))
         if model not in MODELS:
             model = DEFAULT_MODEL
+        rated_power = self._entry_int_default(
+            CONF_RATED_POWER,
+            get_model(model).get("rated_power", DEFAULT_RATED_POWER),
+        )
+        power_unit = str(self._entry_default(
+            CONF_REMOTE_POWER_UNIT,
+            default_remote_power_unit(model),
+        ))
+        if power_unit not in REMOTE_POWER_UNITS:
+            power_unit = default_remote_power_unit(model)
         common = {
             vol.Optional(CONF_MODEL, default=model): _model_selector(like=model),
             vol.Optional(CONF_SCAN_INTERVAL, default=self._entry_int_default(CONF_SCAN_INTERVAL, DEFAULT_SCAN_SECONDS)): vol.All(
@@ -177,6 +192,16 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             })
         return vol.Schema({
             **common,
+            vol.Optional(
+                CONF_RATED_POWER,
+                default=rated_power,
+            ): vol.All(
+                vol.Coerce(int), vol.Range(min=MIN_RATED_POWER, max=MAX_RATED_POWER)
+            ),
+            vol.Optional(
+                CONF_REMOTE_POWER_UNIT,
+                default=power_unit,
+            ): vol.In(REMOTE_POWER_UNITS),
             vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
             vol.Optional(CONF_WRITE_MODE, default=write_mode): vol.In(WRITE_MODES),
             vol.Optional(CONF_ADDR_OFFSET, default=self._entry_int_default(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)): vol.Coerce(int),

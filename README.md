@@ -224,7 +224,7 @@ Write the registers in this order:
 
 1. **Remote Mode** (register 1100) — select a mode to switch remote control on.
 2. **Remote Mode Watchdog Time** (register 1101, 10–18000 s) — write it right after that; the watchdog then counts down. Keep writing it from your automation. It is the safety net for when Home Assistant stops writing, so do not leave remote mode on without it.
-3. Set the control modes (1104–1106) and setpoints. *Remote Battery Power* (1109), *Remote Battery SOC* (1110) and *Remote Output Power* (1111) are entered in % and sent in steps of 0.1 % (90 % is written as 900).
+3. Set the control modes (1104–1106) and setpoints. Choose whether *Remote Battery Power* (1109) and *Remote Output Power* (1111) are shown in % or W in the integration options. The default is W when the model has a known rated power, and % for generic models. In % mode, 90 % is written as 900; in W mode the configured rated power is used for conversion. *Remote Battery SOC* (1110) always remains in %.
 
 To hand control back to the inverter, set **Remote Mode** to `Off`.
 

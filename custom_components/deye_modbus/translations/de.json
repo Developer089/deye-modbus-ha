@@ -35,6 +35,8 @@
         "data": {
           "model": "Wechselrichtermodell (ändert nur die Grenzwerte der Steuerelemente und das Gerätemodell)",
           "scan_interval": "Abfrageintervall (s)",
+          "rated_power": "Nennleistung des Wechselrichters (W)",
+          "remote_power_unit": "Einheit der Remote-Leistungswerte",
           "transport": "Übertragung (tcp / rtutcp)",
           "address_offset": "Adress-Offset",
           "baudrate": "Baudrate (RTU über TCP)",
@@ -42,6 +44,12 @@
           "parity": "Parität (RTU über TCP)",
           "stopbits": "Stoppbits (RTU über TCP)",
           "write_mode": "Funktionscode zum Schreiben der Steuerelemente (fc16 für Deye empfohlen / fc06 veraltet)"
+        },
+        "options": {
+          "remote_power_unit": {
+            "percent": "Prozent (%)",
+            "watt": "Watt (W)"
+          }
         }
       },
       "charger": {

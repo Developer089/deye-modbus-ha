@@ -226,7 +226,7 @@ Schreibe die Register in dieser Reihenfolge:
 
 1. **Remote Mode** (Register 1100) – einen Modus wählen, um die Fernsteuerung einzuschalten.
 2. **Remote Mode Watchdog Time** (Register 1101, 10–18000 s) – direkt danach schreiben; der Watchdog zählt dann herunter. Schreibe den Wert in deiner Automation regelmäßig neu. Er ist das Sicherheitsnetz für den Fall, dass Home Assistant nicht mehr schreibt – lass den Fernsteuermodus also nicht ohne ihn eingeschaltet.
-3. Steuerungsarten (1104–1106) und Sollwerte setzen. *Remote Battery Power* (1109), *Remote Battery SOC* (1110) und *Remote Output Power* (1111) werden in % eingegeben und in Schritten von 0,1 % gesendet (90 % wird als 900 geschrieben).
+3. Steuerungsarten (1104–1106) und Sollwerte setzen. In den Integrationseinstellungen kann gewählt werden, ob *Remote Battery Power* (1109) und *Remote Output Power* (1111) in % oder W angezeigt werden. Standardmäßig gilt W bei Modellen mit bekannter Nennleistung und % bei generischen Modellen. Im %-Modus wird 90 % als 900 geschrieben; im W-Modus erfolgt die Umrechnung anhand der eingestellten Nennleistung. *Remote Battery SOC* (1110) bleibt immer in %.
 
 Um die Steuerung an den Wechselrichter zurückzugeben, setze **Remote Mode** auf `Off`.
 

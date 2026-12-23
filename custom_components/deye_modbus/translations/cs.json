@@ -35,6 +35,8 @@
         "data": {
           "model": "Model střídače (mění jen limity ovládacích prvků a model zařízení)",
           "scan_interval": "Interval čtení (s)",
+          "rated_power": "Jmenovitý výkon střídače (W)",
+          "remote_power_unit": "Jednotka dálkového nastavení výkonu",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Adresní offset",
           "baudrate": "Baudrate (RTU přes TCP)",
@@ -42,6 +44,12 @@
           "parity": "Parita (RTU přes TCP)",
           "stopbits": "Stop bity (RTU přes TCP)",
           "write_mode": "Funkční kód pro zápis ovládacích prvků (fc16 doporučeno pro Deye / fc06 starší)"
+        },
+        "options": {
+          "remote_power_unit": {
+            "percent": "Procenta (%)",
+            "watt": "Watty (W)"
+          }
         }
       },
       "charger": {

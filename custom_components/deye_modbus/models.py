@@ -16,6 +16,8 @@ This module must not import Home Assistant: the tests load it on its own.
 from __future__ import annotations
 from typing import Any, Final
 
+from .const import REMOTE_POWER_UNIT_PERCENT, REMOTE_POWER_UNIT_WATT
+
 # Three-phase low-voltage hybrid protocol (device type 0x0500).
 # The SUN-*K-SG04LP3 / SG05LP3 families share the same Modbus register map.
 _THREE_PHASE_MAP: Final = "sun_3ph_hybrid.yaml"
@@ -70,6 +72,7 @@ def _sg05lp3(size: str, limits: dict[str, float]) -> dict[str, Any]:
         "manufacturer": "Deye",
         "model": f"SUN-{size}-SG05LP3",
         "limits": limits,
+        "rated_power": int(size.rstrip("K")) * 1000,
     }
 
 
@@ -196,3 +199,50 @@ def apply_model_limits(controls: list[dict[str, Any]], key: str | None) -> list[
             control = {**control, "max": new_max}
         result.append(control)
     return result
+
+
+_REMOTE_POWER_CONTROLS: Final = (
+    "remote_battery_constant_power",
+    "remote_setting_inv_output_power_3phase",
+)
+
+
+def apply_rated_power(controls: list[dict[str, Any]], rated_power_w: int) -> list[dict[str, Any]]:
+    """Expose remote percentage setpoints as watts for the configured rated power."""
+    rated_power_w = max(100, int(rated_power_w))
+    limit_w = round(rated_power_w * 1.2)
+    write_factor = 1000.0 / rated_power_w
+    read_factor = rated_power_w / 1000.0
+    result: list[dict[str, Any]] = []
+    for control in controls:
+        if control.get("unique_id") in _REMOTE_POWER_CONTROLS:
+            control = {
+                **control,
+                "min": -limit_w,
+                "max": limit_w,
+                "write_factor": write_factor,
+                "read_factor": read_factor,
+                "unit_of_measurement": "W",
+            }
+        result.append(control)
+    return result
+
+
+def default_remote_power_unit(key: str | None) -> str:
+    """Use watts by default only when the selected model has a known rating."""
+    return (
+        REMOTE_POWER_UNIT_WATT
+        if get_model(key).get("rated_power") is not None
+        else REMOTE_POWER_UNIT_PERCENT
+    )
+
+
+def apply_remote_power_unit(
+    controls: list[dict[str, Any]], unit: str, rated_power_w: int
+) -> list[dict[str, Any]]:
+    """Apply the selected display/write scale to remote power controls."""
+    if unit == REMOTE_POWER_UNIT_WATT:
+        return apply_rated_power(controls, rated_power_w)
+    if unit == REMOTE_POWER_UNIT_PERCENT:
+        return list(controls)
+    raise ValueError(f"Unsupported remote power unit: {unit!r}")

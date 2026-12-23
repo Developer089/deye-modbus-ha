@@ -87,3 +87,47 @@ def test_apply_model_limits_does_not_mutate_input(models, controls):
     before = [dict(c) for c in controls]
     models.apply_model_limits(controls, "sun5k_sg05lp3")
     assert controls == before
+
+
+def test_remote_power_controls_use_configured_rated_power(models, controls):
+    limited = _by_uid(models.apply_rated_power(controls, 15000))
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert limited[uid]["min"] == -18000
+        assert limited[uid]["max"] == 18000
+        assert limited[uid]["unit_of_measurement"] == "W"
+        assert limited[uid]["write_factor"] == 1000 / 15000
+        assert limited[uid]["read_factor"] == 15000 / 1000
+
+
+def test_default_rated_power_preserves_percentage_values(models, controls):
+    from deye_modbus.const import DEFAULT_RATED_POWER
+
+    limited = _by_uid(models.apply_rated_power(controls, DEFAULT_RATED_POWER))
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert limited[uid]["min"] == -120
+        assert limited[uid]["max"] == 120
+        assert limited[uid]["write_factor"] == 10
+        assert limited[uid]["read_factor"] == 0.1
+
+
+def test_remote_power_unit_defaults_to_known_model_rating(models):
+    from deye_modbus.const import REMOTE_POWER_UNIT_PERCENT, REMOTE_POWER_UNIT_WATT
+
+    assert models.default_remote_power_unit("sun12k_sg05lp3") == REMOTE_POWER_UNIT_WATT
+    assert models.default_remote_power_unit("sun_sg05lp3_3ph") == REMOTE_POWER_UNIT_PERCENT
+    assert models.default_remote_power_unit("sun_sg04lp3_3ph") == REMOTE_POWER_UNIT_PERCENT
+
+
+def test_remote_power_percent_mode_keeps_map_scaling(models, controls):
+    limited = models.apply_remote_power_unit(controls, "percent", 15000)
+    by_uid = _by_uid(limited)
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert by_uid[uid]["unit_of_measurement"] == "%"
+        assert by_uid[uid]["min"] == -120
+        assert by_uid[uid]["max"] == 120
+        assert by_uid[uid]["write_factor"] == 10
+
+
+def test_remote_power_unit_rejects_unknown_mode(models, controls):
+    with pytest.raises(ValueError, match="Unsupported remote power unit"):
+        models.apply_remote_power_unit(controls, "unknown", 12000)

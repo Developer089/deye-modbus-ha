@@ -35,6 +35,8 @@
         "data": {
           "model": "Inverter model (only changes control limits and the device model)",
           "scan_interval": "Scan interval (s)",
+          "rated_power": "Rated inverter power (W)",
+          "remote_power_unit": "Remote power setpoint unit",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Address offset",
           "baudrate": "Baud rate (RTU over TCP)",
@@ -42,6 +44,12 @@
           "parity": "Parity (RTU over TCP)",
           "stopbits": "Stop bits (RTU over TCP)",
           "write_mode": "Write function code for controls (fc16 recommended for Deye / fc06 legacy)"
+        },
+        "options": {
+          "remote_power_unit": {
+            "percent": "Percent (%)",
+            "watt": "Watts (W)"
+          }
         }
       },
       "charger": {
