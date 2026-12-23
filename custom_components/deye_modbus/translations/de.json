@@ -44,12 +44,6 @@
           "parity": "Parität (RTU über TCP)",
           "stopbits": "Stoppbits (RTU über TCP)",
           "write_mode": "Funktionscode zum Schreiben der Steuerelemente (fc16 für Deye empfohlen / fc06 veraltet)"
-        },
-        "options": {
-          "remote_power_unit": {
-            "percent": "Prozent (%)",
-            "watt": "Watt (W)"
-          }
         }
       },
       "charger": {
@@ -65,6 +59,14 @@
     },
     "error": {
       "invalid_input": "Einer der Werte ist ungültig."
+    }
+  },
+  "selector": {
+    "remote_power_unit": {
+      "options": {
+        "percent": "Prozent (%)",
+        "watt": "Watt (W)"
+      }
     }
   },
   "services": {

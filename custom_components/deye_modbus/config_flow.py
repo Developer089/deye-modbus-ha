@@ -201,7 +201,13 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(
                 CONF_REMOTE_POWER_UNIT,
                 default=power_unit,
-            ): vol.In(REMOTE_POWER_UNITS),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    translation_key="remote_power_unit",
+                    options=list(REMOTE_POWER_UNITS),
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
             vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
             vol.Optional(CONF_WRITE_MODE, default=write_mode): vol.In(WRITE_MODES),
             vol.Optional(CONF_ADDR_OFFSET, default=self._entry_int_default(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)): vol.Coerce(int),

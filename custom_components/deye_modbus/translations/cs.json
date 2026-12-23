@@ -44,12 +44,6 @@
           "parity": "Parita (RTU přes TCP)",
           "stopbits": "Stop bity (RTU přes TCP)",
           "write_mode": "Funkční kód pro zápis ovládacích prvků (fc16 doporučeno pro Deye / fc06 starší)"
-        },
-        "options": {
-          "remote_power_unit": {
-            "percent": "Procenta (%)",
-            "watt": "Watty (W)"
-          }
         }
       },
       "charger": {
@@ -65,6 +59,14 @@
     },
     "error": {
       "invalid_input": "Některá z hodnot není platná."
+    }
+  },
+  "selector": {
+    "remote_power_unit": {
+      "options": {
+        "percent": "Procenta (%)",
+        "watt": "Watty (W)"
+      }
     }
   },
   "services": {
