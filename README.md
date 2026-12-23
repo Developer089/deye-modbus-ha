@@ -224,7 +224,7 @@ Write the registers in this order:
 
 1. **Remote Mode** (register 1100) — select a mode to switch remote control on.
 2. **Remote Mode Watchdog Time** (register 1101, 10–18000 s) — write it right after that; the watchdog then counts down. Keep writing it from your automation. It is the safety net for when Home Assistant stops writing, so do not leave remote mode on without it.
-3. Set the control modes (1104–1106) and setpoints. Choose whether *Remote Battery Power* (1109) and *Remote Output Power* (1111) are shown in % or W in the integration options. The default is W when the model has a known rated power, and % for generic models. In % mode, 90 % is written as 900; in W mode the configured rated power is used for conversion. *Remote Battery SOC* (1110) always remains in %.
+3. Set the control modes (1104–1106) and setpoints. Choose whether *Remote Battery Power* (1109) and *Remote Output Power* (1111) are shown in % or W in the integration options. The default is %, where 90 % is written as 900. W is converted using the rated power of the selected model; for the generic models, enter the rated power in the options. The register has steps of 0.1 % of the rated power (12 W on a 12K), so the value read back can differ slightly from the one you set. Switching the unit changes what your automations write: adjust them at the same time. *Remote Battery SOC* (1110) always remains in %.
 
 To hand control back to the inverter, set **Remote Mode** to `Off`.
 
@@ -239,6 +239,7 @@ Tested by the contributor, [@mk-devs](https://github.com/mk-devs), on a SUN-12K-
 Open the integration and click **Configure** to change (no restart needed — the entry reloads):
 
 - **Scan interval** — 5–300 s.
+- **Remote power setpoint unit** and **Rated inverter power** — three-phase models only, see [Remote control](#remote-control-registers-11001111).
 - **Transport** — `tcp` (standard Modbus TCP) or `rtutcp` (RTU frame over a raw TCP socket, for some gateways).
 - **Address offset** — added to every register address, for gateways that shift the map.
 - **Serial parameters** — baud rate, byte size, parity (N/E/O), stop bits (only relevant for `rtutcp`).

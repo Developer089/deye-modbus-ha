@@ -39,8 +39,8 @@ MIN_SCAN_SECONDS: Final = 5
 MAX_SCAN_SECONDS: Final = 300
 DEFAULT_TRANSPORT: Final = "tcp"
 DEFAULT_ADDR_OFFSET: Final = 0
-DEFAULT_RATED_POWER: Final = 100.0
-MIN_RATED_POWER: Final = 100
+DEFAULT_REMOTE_POWER_UNIT: Final = REMOTE_POWER_UNIT_PERCENT
+MIN_RATED_POWER: Final = 1000
 MAX_RATED_POWER: Final = 100000
 
 # EV chargers are reached through their own logger, which wraps Modbus in the

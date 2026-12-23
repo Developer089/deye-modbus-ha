@@ -35,7 +35,7 @@
         "data": {
           "model": "Wechselrichtermodell (ändert nur die Grenzwerte der Steuerelemente und das Gerätemodell)",
           "scan_interval": "Abfrageintervall (s)",
-          "rated_power": "Nennleistung des Wechselrichters (W)",
+          "rated_power": "Nennleistung des Wechselrichters (W), nur für Modelle ohne feste Größe",
           "remote_power_unit": "Einheit der Remote-Leistungswerte",
           "transport": "Übertragung (tcp / rtutcp)",
           "address_offset": "Adress-Offset",
@@ -58,7 +58,8 @@
       }
     },
     "error": {
-      "invalid_input": "Einer der Werte ist ungültig."
+      "invalid_input": "Einer der Werte ist ungültig.",
+      "rated_power_required": "Für Watt wird die Nennleistung des Wechselrichters benötigt. Gib sie ein oder wähle Prozent."
     }
   },
   "selector": {

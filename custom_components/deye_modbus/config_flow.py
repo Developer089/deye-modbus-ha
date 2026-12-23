@@ -24,12 +24,12 @@ from .const import (
     CONF_WRITE_MODE, DEFAULT_WRITE_MODE, WRITE_MODES,
     CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
     CONF_LOGGER_SERIAL, CHARGER_UNIT_IDS, CHARGER_DEVICE_TYPE,
-    CONF_RATED_POWER, DEFAULT_RATED_POWER, MIN_RATED_POWER, MAX_RATED_POWER,
-    CONF_REMOTE_POWER_UNIT, REMOTE_POWER_UNITS,
+    CONF_RATED_POWER, MIN_RATED_POWER, MAX_RATED_POWER,
+    CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT, REMOTE_POWER_UNITS, REMOTE_POWER_UNIT_WATT,
 )
 from .models import (
-    MODELS, model_options, charger_phases, default_remote_power_unit,
-    get_model, is_charger, DEFAULT_MODEL,
+    MODELS, model_options, charger_phases, get_model,
+    has_remote_power, is_charger, rated_power, DEFAULT_MODEL,
 )
 from .solarman_v5 import SolarmanV5Client, SolarmanV5Error
 
@@ -131,6 +131,16 @@ class DeyeModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return DeyeModbusOptionsFlow(config_entry)
 
 
+def _lacks_rated_power(options: dict[str, Any]) -> bool:
+    """Watts were chosen for a model whose rated power is not known."""
+    model = options.get(CONF_MODEL)
+    return (
+        options.get(CONF_REMOTE_POWER_UNIT) == REMOTE_POWER_UNIT_WATT
+        and has_remote_power(model)
+        and rated_power(model, options.get(CONF_RATED_POWER)) is None
+    )
+
+
 class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._config_entry = config_entry
@@ -149,6 +159,25 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         except (TypeError, ValueError):
             return fallback
 
+    def _remote_power_schema(self) -> dict[Any, Any]:
+        unit = self._entry_default(CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT)
+        if unit not in REMOTE_POWER_UNITS:
+            unit = DEFAULT_REMOTE_POWER_UNIT
+        return {
+            vol.Optional(CONF_REMOTE_POWER_UNIT, default=unit): SelectSelector(
+                SelectSelectorConfig(
+                    translation_key="remote_power_unit",
+                    options=list(REMOTE_POWER_UNITS),
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            # No default: a guessed rated power would scale the setpoints wrongly.
+            vol.Optional(
+                CONF_RATED_POWER,
+                description={"suggested_value": self._entry_default(CONF_RATED_POWER, None)},
+            ): vol.All(vol.Coerce(int), vol.Range(min=MIN_RATED_POWER, max=MAX_RATED_POWER)),
+        }
+
     def _options_schema(self) -> vol.Schema:
         transport = str(self._entry_default(CONF_TRANSPORT, DEFAULT_TRANSPORT)).lower()
         if transport not in {"tcp", "rtutcp"}:
@@ -162,16 +191,6 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         model = str(self._entry_default(CONF_MODEL, DEFAULT_MODEL))
         if model not in MODELS:
             model = DEFAULT_MODEL
-        rated_power = self._entry_int_default(
-            CONF_RATED_POWER,
-            get_model(model).get("rated_power", DEFAULT_RATED_POWER),
-        )
-        power_unit = str(self._entry_default(
-            CONF_REMOTE_POWER_UNIT,
-            default_remote_power_unit(model),
-        ))
-        if power_unit not in REMOTE_POWER_UNITS:
-            power_unit = default_remote_power_unit(model)
         common = {
             vol.Optional(CONF_MODEL, default=model): _model_selector(like=model),
             vol.Optional(CONF_SCAN_INTERVAL, default=self._entry_int_default(CONF_SCAN_INTERVAL, DEFAULT_SCAN_SECONDS)): vol.All(
@@ -192,22 +211,7 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             })
         return vol.Schema({
             **common,
-            vol.Optional(
-                CONF_RATED_POWER,
-                default=rated_power,
-            ): vol.All(
-                vol.Coerce(int), vol.Range(min=MIN_RATED_POWER, max=MAX_RATED_POWER)
-            ),
-            vol.Optional(
-                CONF_REMOTE_POWER_UNIT,
-                default=power_unit,
-            ): SelectSelector(
-                SelectSelectorConfig(
-                    translation_key="remote_power_unit",
-                    options=list(REMOTE_POWER_UNITS),
-                    mode=SelectSelectorMode.DROPDOWN,
-                )
-            ),
+            **(self._remote_power_schema() if has_remote_power(model) else {}),
             vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
             vol.Optional(CONF_WRITE_MODE, default=write_mode): vol.In(WRITE_MODES),
             vol.Optional(CONF_ADDR_OFFSET, default=self._entry_int_default(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)): vol.Coerce(int),
@@ -234,7 +238,11 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             except vol.Invalid:
                 errors["base"] = "invalid_input"
             else:
-                return self.async_create_entry(title="", data=user_input)
+                if not _lacks_rated_power(user_input):
+                    return self.async_create_entry(title="", data=user_input)
+                errors["base"] = "rated_power_required"
         return self.async_show_form(
-            step_id=step_id, data_schema=self._options_schema(), errors=errors
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(self._options_schema(), user_input),
+            errors=errors,
         )

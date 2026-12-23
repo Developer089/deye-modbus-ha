@@ -94,28 +94,43 @@ def test_remote_power_controls_use_configured_rated_power(models, controls):
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
         assert limited[uid]["min"] == -18000
         assert limited[uid]["max"] == 18000
+        assert limited[uid]["step"] == 1
         assert limited[uid]["unit_of_measurement"] == "W"
         assert limited[uid]["write_factor"] == 1000 / 15000
         assert limited[uid]["read_factor"] == 15000 / 1000
 
 
-def test_default_rated_power_preserves_percentage_values(models, controls):
-    from deye_modbus.const import DEFAULT_RATED_POWER
-
-    limited = _by_uid(models.apply_rated_power(controls, DEFAULT_RATED_POWER))
-    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
-        assert limited[uid]["min"] == -120
-        assert limited[uid]["max"] == 120
-        assert limited[uid]["write_factor"] == 10
-        assert limited[uid]["read_factor"] == 0.1
+def test_rated_power_of_the_model_wins(models):
+    assert models.rated_power("sun12k_sg05lp3") == 12000
+    # Left over from a 12K after the model was changed.
+    assert models.rated_power("sun15k_sg05lp3", 12000) == 15000
 
 
-def test_remote_power_unit_defaults_to_known_model_rating(models):
-    from deye_modbus.const import REMOTE_POWER_UNIT_PERCENT, REMOTE_POWER_UNIT_WATT
+@pytest.mark.parametrize("configured", [None, "", 0, 100, 999, 100001, "abc"])
+def test_generic_model_has_no_guessed_rated_power(models, configured):
+    assert models.rated_power("sun_sg04lp3_3ph", configured) is None
 
-    assert models.default_remote_power_unit("sun12k_sg05lp3") == REMOTE_POWER_UNIT_WATT
-    assert models.default_remote_power_unit("sun_sg05lp3_3ph") == REMOTE_POWER_UNIT_PERCENT
-    assert models.default_remote_power_unit("sun_sg04lp3_3ph") == REMOTE_POWER_UNIT_PERCENT
+
+def test_generic_model_uses_configured_rated_power(models):
+    assert models.rated_power("sun_sg04lp3_3ph", 8000) == 8000
+
+
+def test_watts_without_rated_power_stay_in_percent(models, controls):
+    assert models.apply_remote_power_unit(controls, "watt", None) == controls
+
+
+def test_percent_is_the_default_unit(models):
+    from deye_modbus.const import DEFAULT_REMOTE_POWER_UNIT
+
+    # Existing automations write percent; an update must not turn 90 % into 90 W.
+    assert DEFAULT_REMOTE_POWER_UNIT == "percent"
+
+
+def test_only_three_phase_models_have_remote_power(models, single_phase_controls):
+    uids = set(_by_uid(single_phase_controls))
+    assert not uids & set(models._REMOTE_POWER_CONTROLS)
+    assert models.has_remote_power("sun_sg04lp3_3ph")
+    assert not models.has_remote_power("sun_sg05lp1_1ph")
 
 
 def test_remote_power_percent_mode_keeps_map_scaling(models, controls):

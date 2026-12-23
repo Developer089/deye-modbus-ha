@@ -35,7 +35,7 @@
         "data": {
           "model": "Inverter model (only changes control limits and the device model)",
           "scan_interval": "Scan interval (s)",
-          "rated_power": "Rated inverter power (W)",
+          "rated_power": "Rated inverter power (W), only used when the model has no fixed size",
           "remote_power_unit": "Remote power setpoint unit",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Address offset",
@@ -58,7 +58,8 @@
       }
     },
     "error": {
-      "invalid_input": "One of the values is not valid."
+      "invalid_input": "One of the values is not valid.",
+      "rated_power_required": "Watts need the inverter's rated power. Enter it, or choose percent."
     }
   },
   "selector": {

@@ -35,7 +35,7 @@
         "data": {
           "model": "Model střídače (mění jen limity ovládacích prvků a model zařízení)",
           "scan_interval": "Interval čtení (s)",
-          "rated_power": "Jmenovitý výkon střídače (W)",
+          "rated_power": "Jmenovitý výkon střídače (W), použije se jen u modelu bez pevné velikosti",
           "remote_power_unit": "Jednotka dálkového nastavení výkonu",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Adresní offset",
@@ -58,7 +58,8 @@
       }
     },
     "error": {
-      "invalid_input": "Některá z hodnot není platná."
+      "invalid_input": "Některá z hodnot není platná.",
+      "rated_power_required": "Pro watty je potřeba jmenovitý výkon střídače. Zadejte ho, nebo zvolte procenta."
     }
   },
   "selector": {

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- *Remote Battery Power* and *Remote Output Power* can be shown and set in watts instead of percent (#19, thanks @mk-devs). Choose the unit in the integration options; the default stays %. The generic models also need the inverter's rated power.
+
+### Changed
+- *Active Power Regulation* and the remote setpoints in % can be set in steps of 0.1 %, which is the resolution of the registers.
+
 ## 0.3.1
 
 ### Added

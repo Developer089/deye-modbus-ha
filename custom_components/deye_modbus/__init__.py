@@ -17,14 +17,14 @@ from .const import (
     MIN_SCAN_SECONDS, MAX_SCAN_SECONDS, CONF_WRITE_MODE, DEFAULT_WRITE_MODE,
     CONF_LOGGER_SERIAL, TRANSPORT_SOLARMAN_V5,
     CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
-    CONF_RATED_POWER, DEFAULT_RATED_POWER, CONF_REMOTE_POWER_UNIT,
+    CONF_RATED_POWER, CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT,
 )
 from .charger import ChargerControl
 from .coordinator import DeyeModbusCoordinator, RegisterDef
 from .mapping import load_register_mapping
 from .models import (
     apply_model_limits, apply_remote_power_unit, charger_phases,
-    default_remote_power_unit, get_model, is_charger,
+    get_model, is_charger, rated_power,
 )
 from .optional import drop_unused_readbacks
 from .tou import derive_tou_end_controls
@@ -176,18 +176,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         sensors_cfg, controls_cfg, lambda c: _control_is_enabled(hass, entry, c)
     )
     controls_cfg = apply_model_limits(controls_cfg, model_key)
-    rated_power = entry.options.get(
-        CONF_RATED_POWER,
-        entry.data.get(
-            CONF_RATED_POWER,
-            get_model(model_key).get("rated_power", DEFAULT_RATED_POWER),
-        ),
+    controls_cfg = apply_remote_power_unit(
+        controls_cfg,
+        entry.options.get(CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT),
+        rated_power(model_key, entry.options.get(CONF_RATED_POWER)),
     )
-    power_unit = entry.options.get(
-        CONF_REMOTE_POWER_UNIT,
-        entry.data.get(CONF_REMOTE_POWER_UNIT, default_remote_power_unit(model_key)),
-    )
-    controls_cfg = apply_remote_power_unit(controls_cfg, power_unit, rated_power)
     controls_cfg += derive_tou_end_controls(controls_cfg)
     _LOGGER.info("Deye map path: %s (%s sensors, %s controls)",
                  mapping.get("path"), len(sensors_cfg), len(controls_cfg))
