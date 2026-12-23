@@ -905,7 +905,7 @@ controls:
     address: 77
     min: 0
     max: 120
-    step: 1
+    step: 0.1
     unit_of_measurement: '%'
     mode: slider
     write_factor: 10
@@ -2166,7 +2166,7 @@ controls:
     address: 1109
     min: -120
     max: 120
-    step: 1
+    step: 0.1
     signed: true
     unit_of_measurement: '%'
     mode: box
@@ -2184,7 +2184,7 @@ controls:
     address: 1110
     min: 0
     max: 100
-    step: 1
+    step: 0.1
     unit_of_measurement: '%'
     mode: box
     write_factor: 10
@@ -2201,7 +2201,7 @@ controls:
     address: 1111
     min: -120
     max: 120
-    step: 1
+    step: 0.1
     signed: true
     unit_of_measurement: '%'
     mode: box
