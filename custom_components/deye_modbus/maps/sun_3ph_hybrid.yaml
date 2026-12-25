@@ -224,6 +224,81 @@ sensors:
     state_class: measurement
     enabled_default: false
 
+  # ---------------------------------------------------------------- battery BMS
+  # Values the lithium battery's BMS reports to the inverter over CAN/RS485
+  # (registers 210-217). Batteries without BMS communication read 0, so these
+  # are disabled by default. The charge/discharge current limits show why the
+  # inverter charges or discharges below its own settings (e.g. a cold battery).
+  - name: Battery BMS Charge Voltage
+    unique_id: bms_charge_voltage
+    register_type: holding
+    address: 210
+    count: 1
+    scale: 0.01
+    precision: 2
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  - name: Battery BMS Discharge Voltage
+    unique_id: bms_discharge_voltage
+    register_type: holding
+    address: 211
+    count: 1
+    scale: 0.01
+    precision: 2
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    enabled_default: false
+
+  - name: Battery BMS Charge Current Limit
+    unique_id: bms_charge_current_limit
+    register_type: holding
+    address: 212
+    count: 1
+    scale: 1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    enabled_default: false
+
+  - name: Battery BMS Discharge Current Limit
+    unique_id: bms_discharge_current_limit
+    register_type: holding
+    address: 213
+    count: 1
+    scale: 1
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    enabled_default: false
+
+  - name: Battery BMS SOC
+    unique_id: bms_soc
+    register_type: holding
+    address: 214
+    count: 1
+    scale: 1
+    unit_of_measurement: '%'
+    device_class: battery
+    state_class: measurement
+    enabled_default: false
+
+  - name: Battery BMS Temperature
+    unique_id: bms_temperature
+    register_type: holding
+    address: 217
+    count: 1
+    scale: 0.1
+    offset: 1000
+    signed: false
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    enabled_default: false
+
   # ---------------------------------------------------------------- grid (external CT / meter)
   - name: Grid Voltage L1
     unique_id: grid_voltage_l1

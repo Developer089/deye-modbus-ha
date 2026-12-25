@@ -4,6 +4,7 @@
 
 ### Added
 - *Remote Battery Power* and *Remote Output Power* can be shown and set in watts instead of percent (#19, thanks @mk-devs). Choose the unit in the integration options; the default stays %. The generic models also need the inverter's rated power.
+- **Battery BMS** sensors for three-phase inverters, registers 210–217: charge and discharge current limits, charge and discharge voltages, SOC and temperature as reported by a lithium battery's BMS. The current limits show why the inverter charges below its own settings, for example when a cold battery asks for less current. All six are disabled by default, because batteries without BMS communication read 0. Tested on a SUN-12K-SG05LP3 with a 16 kWh LiFePO4 battery. (#21, thanks @jossebe)
 
 ### Changed
 - *Active Power Regulation* and the remote setpoints in % can be set in steps of 0.1 %, which is the resolution of the registers.

@@ -182,6 +182,7 @@ Gut zu wissen:
 | Status | Run State |
 | PV | Spannung, Strom und Leistung von PV1/PV2 (PV3/PV4 vorhanden, standardmäßig deaktiviert) |
 | Batterie | SOC, Spannung, Strom, Leistung, Temperatur (korrigierte Kapazität standardmäßig deaktiviert) |
+| Batterie-BMS | Lade-/Entladestromgrenze, Lade-/Entladespannung, SOC und Temperatur vom BMS einer Lithiumbatterie, Register 210–217 (standardmäßig deaktiviert) |
 | Netz / CT | Netzspannung L1–L3, Frequenz, Leistung je Phase, gesamte Netzleistung (Netzbezug +, Netzeinspeisung −) |
 | Wechselrichter | Gesamtleistung (Spannungen je Phase und Frequenz standardmäßig deaktiviert) |
 | Last | Gesamte Lastleistung (Leistung und Spannung je Phase standardmäßig deaktiviert) |
