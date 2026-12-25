@@ -227,7 +227,7 @@ Schreibe die Register in dieser Reihenfolge:
 
 1. **Remote Mode** (Register 1100) – einen Modus wählen, um die Fernsteuerung einzuschalten.
 2. **Remote Mode Watchdog Time** (Register 1101, 10–18000 s) – direkt danach schreiben; der Watchdog zählt dann herunter. Schreibe den Wert in deiner Automation regelmäßig neu. Er ist das Sicherheitsnetz für den Fall, dass Home Assistant nicht mehr schreibt – lass den Fernsteuermodus also nicht ohne ihn eingeschaltet.
-3. Steuerungsarten (1104–1106) und Sollwerte setzen. *Remote Battery Power* (1109), *Remote Battery SOC* (1110) und *Remote Output Power* (1111) werden in % eingegeben und in Schritten von 0,1 % gesendet (90 % wird als 900 geschrieben).
+3. Steuerungsarten (1104–1106) und Sollwerte setzen. In den Integrationseinstellungen kann gewählt werden, ob *Remote Battery Power* (1109) und *Remote Output Power* (1111) in % oder W angezeigt werden. Standard ist %, dabei wird 90 % als 900 geschrieben. W wird anhand der Nennleistung des gewählten Modells umgerechnet; bei den generischen Modellen muss die Nennleistung in den Optionen eingetragen werden. Das Register hat Schritte von 0,1 % der Nennleistung (12 W beim 12K), der zurückgelesene Wert kann daher leicht abweichen. Mit der Einheit ändert sich auch, was deine Automationen schreiben: Passe sie gleichzeitig an. *Remote Battery SOC* (1110) bleibt immer in %.
 
 Um die Steuerung an den Wechselrichter zurückzugeben, setze **Remote Mode** auf `Off`.
 
@@ -242,6 +242,7 @@ Getestet vom Autor des Beitrags, [@mk-devs](https://github.com/mk-devs), an eine
 Öffne die Integration und wähle **Konfigurieren** (kein Neustart nötig, der Eintrag wird neu geladen):
 
 - **Abfrageintervall** – 5–300 s.
+- **Einheit der Remote-Leistungswerte** und **Nennleistung des Wechselrichters** – nur bei dreiphasigen Modellen, siehe Fernsteuerung.
 - **Übertragung** – `tcp` (normales Modbus TCP) oder `rtutcp` (RTU-Rahmen über eine einfache TCP-Verbindung, für manche Gateways).
 - **Adress-Offset** – Korrektur für Gateways, die die Registeradressen verschieben.
 - **Serielle Parameter** – Baudrate, Datenbits, Parität (N/E/O), Stoppbits (nur für `rtutcp`).

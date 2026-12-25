@@ -37,9 +37,11 @@ def test_watchdog_cannot_be_switched_off(remote):
     assert (watchdog["min"], watchdog["max"]) == (10, 18000)
 
 
-def test_setpoints_use_tenths_of_a_percent(remote):
-    for uid in ("remote_battery_constant_power", "remote_battery_soc", "remote_setting_inv_output_power_3phase"):
-        assert remote[uid]["write_factor"] == 10, uid
+def test_map_setpoints_use_tenths_of_a_percent(remote):
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert remote[uid]["unit_of_measurement"] == "%"
+        assert remote[uid]["write_factor"] == 10
+    assert remote["remote_battery_soc"]["write_factor"] == 10
     assert not remote["remote_battery_soc"].get("signed")
     assert remote["remote_battery_constant_power"]["signed"] is True
 

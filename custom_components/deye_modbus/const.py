@@ -20,6 +20,14 @@ CONF_WRITE_MODE: Final = "write_mode"
 CONF_LOGGER_SERIAL: Final = "logger_serial"
 CONF_EXPERIMENTAL_CONTROL: Final = "experimental_control"
 CONF_CHARGER_PHASES: Final = "charger_phases"
+CONF_RATED_POWER: Final = "rated_power"
+CONF_REMOTE_POWER_UNIT: Final = "remote_power_unit"
+REMOTE_POWER_UNIT_PERCENT: Final = "percent"
+REMOTE_POWER_UNIT_WATT: Final = "watt"
+REMOTE_POWER_UNITS: Final = (
+    REMOTE_POWER_UNIT_PERCENT,
+    REMOTE_POWER_UNIT_WATT,
+)
 
 # --- Defaults ---
 # Deye WiFi/LAN loggers expose Modbus TCP on 8899 by default. Third-party
@@ -31,6 +39,9 @@ MIN_SCAN_SECONDS: Final = 5
 MAX_SCAN_SECONDS: Final = 300
 DEFAULT_TRANSPORT: Final = "tcp"
 DEFAULT_ADDR_OFFSET: Final = 0
+DEFAULT_REMOTE_POWER_UNIT: Final = REMOTE_POWER_UNIT_PERCENT
+MIN_RATED_POWER: Final = 1000
+MAX_RATED_POWER: Final = 100000
 
 # EV chargers are reached through their own logger, which wraps Modbus in the
 # Solarman V5 protocol. They answer on one of these Modbus IDs.

@@ -17,11 +17,15 @@ from .const import (
     MIN_SCAN_SECONDS, MAX_SCAN_SECONDS, CONF_WRITE_MODE, DEFAULT_WRITE_MODE,
     CONF_LOGGER_SERIAL, TRANSPORT_SOLARMAN_V5,
     CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
+    CONF_RATED_POWER, CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT,
 )
 from .charger import ChargerControl
 from .coordinator import DeyeModbusCoordinator, RegisterDef
 from .mapping import load_register_mapping
-from .models import apply_model_limits, charger_phases, get_model, is_charger
+from .models import (
+    apply_model_limits, apply_remote_power_unit, charger_phases,
+    get_model, is_charger, rated_power,
+)
 from .optional import drop_unused_readbacks
 from .tou import derive_tou_end_controls
 
@@ -172,6 +176,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         sensors_cfg, controls_cfg, lambda c: _control_is_enabled(hass, entry, c)
     )
     controls_cfg = apply_model_limits(controls_cfg, model_key)
+    controls_cfg = apply_remote_power_unit(
+        controls_cfg,
+        entry.options.get(CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT),
+        rated_power(model_key, entry.options.get(CONF_RATED_POWER)),
+    )
     controls_cfg += derive_tou_end_controls(controls_cfg)
     _LOGGER.info("Deye map path: %s (%s sensors, %s controls)",
                  mapping.get("path"), len(sensors_cfg), len(controls_cfg))
