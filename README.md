@@ -180,6 +180,7 @@ What to know:
 | Status | Run State |
 | PV | PV1/PV2 voltage, current, power (PV3/PV4 available, disabled by default) |
 | Battery | SOC, voltage, current, power, temperature (corrected capacity disabled by default) |
+| Battery BMS | Charge/discharge current limits, charge/discharge voltages, SOC and temperature reported by a lithium battery's BMS, registers 210–217 (disabled by default) |
 | Grid / CT | Grid voltage L1–L3, frequency, per-phase power, total grid power (import +, export −) |
 | Inverter | Inverter total power (per-phase voltages, frequency disabled by default) |
 | Load | Total load power (per-phase load power/voltage disabled by default) |
