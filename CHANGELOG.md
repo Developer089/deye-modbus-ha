@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Battery BMS** sensors for three-phase inverters, registers 210–217: charge and discharge current limits, charge and discharge voltages, SOC and temperature as reported by a lithium battery's BMS. The current limits show why the inverter charges below its own settings, for example when a cold battery asks for less current. All six are disabled by default, because batteries without BMS communication read 0. Tested on a SUN-12K-SG05LP3 with a 16 kWh LiFePO4 battery.
+
 ## 0.3.1
 
 ### Added
