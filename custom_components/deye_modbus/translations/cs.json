@@ -75,6 +75,10 @@
       "name": "Zapsat jeden registr",
       "description": "Zapíše jednu hodnotu do holding registru funkčním kódem zvoleným v možnostech integrace (výchozí FC16, který střídače Deye přijímají).",
       "fields": {
+        "config_entry_id": {
+          "name": "Měnič",
+          "description": "Měnič, do kterého se má zapsat."
+        },
         "address": {
           "name": "Adresa",
           "description": "Adresa holding registru (desítkově, bez adresního offsetu)."
@@ -89,6 +93,10 @@
       "name": "Zapsat více registrů (FC16)",
       "description": "Zapíše seznam 16bitových hodnot od zadané adresy.",
       "fields": {
+        "config_entry_id": {
+          "name": "Měnič",
+          "description": "Měnič, do kterého se má zapsat."
+        },
         "address": {
           "name": "Adresa",
           "description": "Adresa prvního holding registru."
@@ -103,6 +111,10 @@
       "name": "Zapsat 32bitovou hodnotu (FC16)",
       "description": "Zapíše 32bitovou hodnotu do dvou po sobě jdoucích registrů.",
       "fields": {
+        "config_entry_id": {
+          "name": "Měnič",
+          "description": "Měnič, do kterého se má zapsat."
+        },
         "address": {
           "name": "Počáteční adresa",
           "description": "Adresa prvního z obou registrů."
@@ -116,6 +128,17 @@
           "description": "Které slovo je uložené první: high_low nebo low_high."
         }
       }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Zařízení Deye Modbus s ID {entry_id} neexistuje."
+    },
+    "entry_not_loaded": {
+      "message": "Zařízení {title} není načtené."
+    },
+    "entry_is_charger": {
+      "message": "{title} je nabíječka. Do registrů lze zapisovat jen u měničů."
     }
   }
 }

@@ -2,11 +2,12 @@
 from __future__ import annotations
 import logging
 
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform, CONF_HOST, CONF_PORT
 from homeassistant.helpers import entity_registry as er
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     DOMAIN, CONF_UNIT_ID, CONF_SCAN_INTERVAL, CONF_MODEL, DEFAULT_SCAN_SECONDS,
@@ -27,6 +28,7 @@ from .models import (
     get_model, is_charger, rated_power,
 )
 from .optional import drop_unused_readbacks
+from .services import async_setup_services
 from .tou import derive_tou_end_controls
 
 _LOGGER = logging.getLogger(__name__)
@@ -146,6 +148,11 @@ def _migrate_entity_registry(hass: HomeAssistant, entry: ConfigEntry, controls: 
             registry.async_update_entity(entity_id, disabled_by=None)
 
 
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    async_setup_services(hass)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     host = entry.data[CONF_HOST]
     port = entry.data.get(CONF_PORT, DEFAULT_PORT)
@@ -214,30 +221,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
-    if charger:
-        # The write actions must keep addressing the inverter.
-        return True
-
-    async def _svc_write_register(call: ServiceCall):
-        ok = await coordinator.write_single_register(int(call.data["address"]), int(call.data["value"]))
-        _LOGGER.info("write_register -> %s", ok)
-
-    async def _svc_write_registers(call: ServiceCall):
-        addr = int(call.data["address"])
-        values = [int(v) for v in call.data["values"]]
-        ok = await coordinator.write_multiple_registers(addr, values)
-        _LOGGER.info("write_registers -> %s", ok)
-
-    async def _svc_write_u32(call: ServiceCall):
-        addr = int(call.data["address"])
-        value = int(call.data["value"])
-        word_order = call.data.get("word_order", "high_low")
-        ok = await coordinator.write_u32(addr, value, word_order)
-        _LOGGER.info("write_u32 -> %s", ok)
-
-    hass.services.async_register(DOMAIN, "write_register", _svc_write_register)
-    hass.services.async_register(DOMAIN, "write_registers", _svc_write_registers)
-    hass.services.async_register(DOMAIN, "write_u32", _svc_write_u32)
     return True
 
 

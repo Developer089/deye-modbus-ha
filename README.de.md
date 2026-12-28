@@ -254,19 +254,22 @@ Getestet vom Autor des Beitrags, [@mk-devs](https://github.com/mk-devs), an eine
 
 ## Aktionen
 
-Für den direkten Registerzugriff, z. B. unter **Entwicklerwerkzeuge ▸ Aktionen**. Adressen sind dezimal und werden **ohne** den eingestellten Adress-Offset angegeben.
+Für den direkten Registerzugriff, z. B. unter **Entwicklerwerkzeuge ▸ Aktionen**. Adressen sind dezimal und werden **ohne** den eingestellten Adress-Offset angegeben. Benutzer brauchen Administratorrechte, um diese Aktionen aufzurufen.
+
+Jeder Aufruf braucht `config_entry_id`, also den Wechselrichter, in den geschrieben wird. Die ID findest du, indem du unter **Entwicklerwerkzeuge ▸ Aktionen** den Wechselrichter auswählst und in den YAML-Modus wechselst.
 
 | Aktion | Zweck | Wichtige Felder |
 |--------|-------|-----------------|
-| `deye_modbus.write_register` | Ein Holding-Register schreiben (nutzt die Option für den Funktionscode, standardmäßig FC16). | `address`, `value` (0–65535) |
-| `deye_modbus.write_registers` | Liste von 16-Bit-Werten ab einer Adresse schreiben (FC16). | `address`, `values` (Liste) |
-| `deye_modbus.write_u32` | 32-Bit-Wert in zwei Register schreiben (FC16). | `address`, `value` (0–4294967295), `word_order` (`high_low` Standard / `low_high`) |
+| `deye_modbus.write_register` | Ein Holding-Register schreiben (nutzt die Option für den Funktionscode, standardmäßig FC16). | `config_entry_id`, `address`, `value` (0–65535) |
+| `deye_modbus.write_registers` | Liste von 16-Bit-Werten ab einer Adresse schreiben (FC16). | `config_entry_id`, `address`, `values` (Liste mit 1–123 Werten, je 0–65535) |
+| `deye_modbus.write_u32` | 32-Bit-Wert in zwei Register schreiben (FC16). | `config_entry_id`, `address`, `value` (0–4294967295), `word_order` (`high_low` Standard / `low_high`) |
 
 Beispiel:
 
 ```yaml
 action: deye_modbus.write_register
 data:
+  config_entry_id: DEINE_CONFIG_ENTRY_ID
   address: 145      # Solar Sell aktivieren
   value: 1
 ```

@@ -252,19 +252,22 @@ Open the integration and click **Configure** to change (no restart needed — th
 
 ## Services
 
-For advanced/manual register access. Addresses are decimal and given **before** any configured address offset.
+For advanced/manual register access. Addresses are decimal and given **before** any configured address offset. Users need administrator rights to call these services.
+
+Every call needs `config_entry_id`, the inverter to write to. To find it, pick the inverter under **Developer tools ▸ Actions** and switch to YAML mode.
 
 | Service | Purpose | Key fields |
 |---------|---------|-----------|
-| `deye_modbus.write_register` | Write one holding register (uses the *Write mode* option, FC16 by default). | `address`, `value` (0–65535) |
-| `deye_modbus.write_registers` | Write a list of 16-bit values starting at an address (FC16). | `address`, `values` (list) |
-| `deye_modbus.write_u32` | Write a 32-bit value across two registers (FC16). | `address`, `value` (0–4294967295), `word_order` (`high_low` default / `low_high`) |
+| `deye_modbus.write_register` | Write one holding register (uses the *Write mode* option, FC16 by default). | `config_entry_id`, `address`, `value` (0–65535) |
+| `deye_modbus.write_registers` | Write a list of 16-bit values starting at an address (FC16). | `config_entry_id`, `address`, `values` (list of 1–123 values, each 0–65535) |
+| `deye_modbus.write_u32` | Write a 32-bit value across two registers (FC16). | `config_entry_id`, `address`, `value` (0–4294967295), `word_order` (`high_low` default / `low_high`) |
 
 Example:
 
 ```yaml
 service: deye_modbus.write_register
 data:
+  config_entry_id: YOUR_CONFIG_ENTRY_ID
   address: 145      # Solar Sell enable
   value: 1
 ```

@@ -2,6 +2,13 @@ write_register:
   name: Write single register
   description: Write one value to a holding register using the function code selected in the "Write mode" option (FC16 by default, which is what Deye inverters accept).
   fields:
+    config_entry_id:
+      name: Inverter
+      description: The inverter to write to.
+      required: true
+      selector:
+        config_entry:
+          integration: deye_modbus
     address:
       name: Address
       description: Holding register address (decimal, before any address offset).
@@ -19,6 +26,13 @@ write_registers:
   name: Write multiple registers (FC16)
   description: Write a list of 16-bit values starting at address.
   fields:
+    config_entry_id:
+      name: Inverter
+      description: The inverter to write to.
+      required: true
+      selector:
+        config_entry:
+          integration: deye_modbus
     address:
       name: Address
       required: true
@@ -34,6 +48,13 @@ write_u32:
   name: Write 32-bit value (FC16)
   description: Write a 32-bit value into two consecutive registers.
   fields:
+    config_entry_id:
+      name: Inverter
+      description: The inverter to write to.
+      required: true
+      selector:
+        config_entry:
+          integration: deye_modbus
     address:
       name: Base address
       required: true

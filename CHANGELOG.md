@@ -1,11 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+### Breaking
+- The actions `write_register`, `write_registers` and `write_u32` need a new field, **`config_entry_id`**: the inverter to write to. Add it to automations and scripts that use them. The easiest way is to pick the inverter under **Developer tools ▸ Actions** and switch to YAML mode. Entities are not affected.
+- When a user calls these actions directly, the user must be an administrator. Automations keep working.
+
+### Fixed
+- With several inverters, the write actions always wrote to the one that was loaded last. They now write to the chosen one.
+- The write actions no longer use the closed connection of an unloaded inverter. They report an error instead.
+- Addresses and values are checked before anything is written. Values out of range are refused; before, they were cut to 16 or 32 bits.
+
 ## 0.4.0
 
 ### Added
 - *Remote Battery Power* and *Remote Output Power* can be shown and set in watts instead of percent (#19, thanks @mk-devs). Choose the unit in the integration options; the default stays %. The generic models also need the inverter's rated power; changing the model fills in its rated power when it is known (#23). Not yet verified on a real inverter.
 - **Grid Connection** sensor for three-phase inverters (#22, thanks @btomala): shows whether the grid relay is closed (`on-grid`) or open (`off-grid`), from register 552. It reports the relay, not the state of the utility supply. Tested by the contributor on a SUN-12K-SG05LP3.
-- Six **Battery BMS** sensors for three-phase inverters, registers 210–217 (#21, thanks @jossebe): charge and discharge current limits, charge and discharge voltages, SOC and temperature. All are disabled by default. Tested by the contributor on a SUN-12K-SG05LP3.
 - **Battery BMS** sensors for three-phase inverters, registers 210–217: charge and discharge current limits, charge and discharge voltages, SOC and temperature as reported by a lithium battery's BMS. The current limits show why the inverter charges below its own settings, for example when a cold battery asks for less current. All six are disabled by default, because batteries without BMS communication read 0. Tested on a SUN-12K-SG05LP3 with a 16 kWh LiFePO4 battery. (#21, thanks @jossebe)
 
 ### Changed
