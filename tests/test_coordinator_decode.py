@@ -70,6 +70,20 @@ def test_signed_and_offset(make, reg):
     assert out["t"] == pytest.approx(25.0)
 
 
+@pytest.mark.parametrize(("raw", "expected"), [(0, "off-grid"), (4, "on-grid"), (0xFFFB, "off-grid"), (0xFFFF, "on-grid")])
+def test_grid_connection_relay_bit(make, reg, raw, expected):
+    import yaml
+    from conftest import MAPS
+
+    with open(MAPS / "sun_3ph_hybrid.yaml", encoding="utf-8") as f:
+        sensors = yaml.safe_load(f)["sensors"]
+    config = next(s for s in sensors if s["unique_id"] == "grid_connection")
+    fields = set(reg.__dataclass_fields__)
+    register = reg(**{k: v for k, v in config.items() if k in fields})
+    out, _ = run_poll(make([register]), {552: raw})
+    assert out["grid_connection"] == expected
+
+
 def test_single_phase_map_polls_in_few_frames(make, reg):
     import yaml
     from conftest import MAPS
