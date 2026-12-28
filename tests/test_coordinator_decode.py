@@ -81,7 +81,8 @@ def test_grid_connection_relay_bit(make, reg, raw, expected):
     fields = set(reg.__dataclass_fields__)
     register = reg(**{k: v for k, v in config.items() if k in fields})
     out, _ = run_poll(make([register]), {552: raw})
-    assert out["grid_connection"] == expected
+    # The coordinator returns the masked number; sensor.py looks up the text.
+    assert config["options"][int(out["grid_connection"])] == expected
 
 
 def test_single_phase_map_polls_in_few_frames(make, reg):

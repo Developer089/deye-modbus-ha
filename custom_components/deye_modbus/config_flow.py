@@ -249,14 +249,22 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         model = entry_model
         if user_input is not None:
             model = str(user_input.get(CONF_MODEL, model))
-            model_changed = model != (self._pending_model or entry_model)
+            previous_model = self._pending_model or entry_model
             model_changed_from_entry = model != entry_model
             model_rated_power = get_model(model).get("rated_power")
             user_input = dict(user_input)
             if model_rated_power is not None:
                 user_input[CONF_RATED_POWER] = model_rated_power
-            elif model_changed:
+            elif not has_remote_power(model):
+                # The form still had the previous model's remote power fields.
+                user_input.pop(CONF_REMOTE_POWER_UNIT, None)
                 user_input.pop(CONF_RATED_POWER, None)
+            elif model != previous_model:
+                # Drop the value prefilled for the previous model, but keep one
+                # the user entered together with the new model.
+                prefilled = rated_power(previous_model, self._entry_default(CONF_RATED_POWER, None))
+                if user_input.get(CONF_RATED_POWER) == prefilled:
+                    user_input.pop(CONF_RATED_POWER, None)
             self._pending_model = model
             try:
                 user_input = self._options_schema(
@@ -271,7 +279,7 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
                         and model_rated_power is None
                         and has_remote_power(model)
                     ):
-                        user_input[CONF_RATED_POWER] = None
+                        user_input.setdefault(CONF_RATED_POWER, None)
                     return self.async_create_entry(title="", data=user_input)
                 errors["base"] = "rated_power_required"
         return self.async_show_form(
