@@ -1819,6 +1819,17 @@ controls:
       - label: 'Grid + Generator'
         value: 3
 
+  # SELL is bit 5, confirmed on SUN-12K-SG05LP3 / C05F. Masked writes
+  # preserve Grid, Generator and all other bits in the shared register.
+  - type: switch
+    name: TOU 1 Sell
+    unique_id: tou_sell_1
+    register_type: holding
+    address: 172
+    mask: 0x20
+    icon: mdi:transmission-tower-export
+    entity_category: config
+
   # ------------------------------------------------------------- time of use: slot 2
   - type: time
     name: TOU 2 Time
@@ -1885,6 +1896,15 @@ controls:
         value: 2
       - label: 'Grid + Generator'
         value: 3
+
+  - type: switch
+    name: TOU 2 Sell
+    unique_id: tou_sell_2
+    register_type: holding
+    address: 173
+    mask: 0x20
+    icon: mdi:transmission-tower-export
+    entity_category: config
 
   # ------------------------------------------------------------- time of use: slot 3
   - type: time
@@ -1953,6 +1973,15 @@ controls:
       - label: 'Grid + Generator'
         value: 3
 
+  - type: switch
+    name: TOU 3 Sell
+    unique_id: tou_sell_3
+    register_type: holding
+    address: 174
+    mask: 0x20
+    icon: mdi:transmission-tower-export
+    entity_category: config
+
   # ------------------------------------------------------------- time of use: slot 4
   - type: time
     name: TOU 4 Time
@@ -2019,6 +2048,15 @@ controls:
         value: 2
       - label: 'Grid + Generator'
         value: 3
+
+  - type: switch
+    name: TOU 4 Sell
+    unique_id: tou_sell_4
+    register_type: holding
+    address: 175
+    mask: 0x20
+    icon: mdi:transmission-tower-export
+    entity_category: config
 
   # ------------------------------------------------------------- time of use: slot 5
   - type: time
@@ -2087,6 +2125,15 @@ controls:
       - label: 'Grid + Generator'
         value: 3
 
+  - type: switch
+    name: TOU 5 Sell
+    unique_id: tou_sell_5
+    register_type: holding
+    address: 176
+    mask: 0x20
+    icon: mdi:transmission-tower-export
+    entity_category: config
+
   # ------------------------------------------------------------- time of use: slot 6
   - type: time
     name: TOU 6 Time
@@ -2153,6 +2200,15 @@ controls:
         value: 2
       - label: 'Grid + Generator'
         value: 3
+
+  - type: switch
+    name: TOU 6 Sell
+    unique_id: tou_sell_6
+    register_type: holding
+    address: 177
+    mask: 0x20
+    icon: mdi:transmission-tower-export
+    entity_category: config
 
   # ------------------------------------------------------------- remote control (protocol V105.4, registers 1100+)
   # Remote mode overrides the inverter's own schedule (work mode, TOU) with the
