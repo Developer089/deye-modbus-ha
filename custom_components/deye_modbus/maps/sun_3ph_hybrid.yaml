@@ -30,6 +30,19 @@ sensors:
       3: alarm
       4: fault
 
+  # Grid relay bit 2: confirmed on the installed SG05LP3 in grid/island mode.
+  # Reports relay state, not whether the upstream utility voltage is healthy.
+  - name: Grid Connection
+    unique_id: grid_connection
+    register_type: holding
+    address: 552
+    count: 1
+    mask: 0x04
+    options:
+      0: off-grid
+      4: on-grid
+    icon: mdi:transmission-tower
+
   # ---------------------------------------------------------------- PV input
   - name: PV1 Voltage
     unique_id: pv1_voltage
