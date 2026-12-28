@@ -144,6 +144,7 @@ def _lacks_rated_power(options: dict[str, Any]) -> bool:
 class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._config_entry = config_entry
+        self._pending_model: str | None = None
 
     def _entry_default(self, key: str, fallback: Any) -> Any:
         options = self.config_entry.options or {}
@@ -159,10 +160,16 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         except (TypeError, ValueError):
             return fallback
 
-    def _remote_power_schema(self) -> dict[Any, Any]:
+    def _remote_power_schema(
+        self, model: str, clear_configured_rated_power: bool = False
+    ) -> dict[Any, Any]:
         unit = self._entry_default(CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT)
         if unit not in REMOTE_POWER_UNITS:
             unit = DEFAULT_REMOTE_POWER_UNIT
+        model_rated_power = get_model(model).get("rated_power")
+        suggested_rated_power = model_rated_power
+        if suggested_rated_power is None and not clear_configured_rated_power:
+            suggested_rated_power = self._entry_default(CONF_RATED_POWER, None)
         return {
             vol.Optional(CONF_REMOTE_POWER_UNIT, default=unit): SelectSelector(
                 SelectSelectorConfig(
@@ -174,11 +181,13 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             # No default: a guessed rated power would scale the setpoints wrongly.
             vol.Optional(
                 CONF_RATED_POWER,
-                description={"suggested_value": self._entry_default(CONF_RATED_POWER, None)},
+                description={"suggested_value": suggested_rated_power},
             ): vol.All(vol.Coerce(int), vol.Range(min=MIN_RATED_POWER, max=MAX_RATED_POWER)),
         }
 
-    def _options_schema(self) -> vol.Schema:
+    def _options_schema(
+        self, model: str | None = None, clear_configured_rated_power: bool = False
+    ) -> vol.Schema:
         transport = str(self._entry_default(CONF_TRANSPORT, DEFAULT_TRANSPORT)).lower()
         if transport not in {"tcp", "rtutcp"}:
             transport = DEFAULT_TRANSPORT
@@ -188,7 +197,7 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         write_mode = str(self._entry_default(CONF_WRITE_MODE, DEFAULT_WRITE_MODE)).lower()
         if write_mode not in WRITE_MODES:
             write_mode = DEFAULT_WRITE_MODE
-        model = str(self._entry_default(CONF_MODEL, DEFAULT_MODEL))
+        model = str(model or self._entry_default(CONF_MODEL, DEFAULT_MODEL))
         if model not in MODELS:
             model = DEFAULT_MODEL
         common = {
@@ -211,7 +220,11 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             })
         return vol.Schema({
             **common,
-            **(self._remote_power_schema() if has_remote_power(model) else {}),
+            **(
+                self._remote_power_schema(model, clear_configured_rated_power)
+                if has_remote_power(model)
+                else {}
+            ),
             vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
             vol.Optional(CONF_WRITE_MODE, default=write_mode): vol.In(WRITE_MODES),
             vol.Optional(CONF_ADDR_OFFSET, default=self._entry_int_default(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)): vol.Coerce(int),
@@ -232,17 +245,46 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
 
     async def _async_step_options(self, step_id: str, user_input):
         errors: dict[str, str] = {}
+        entry_model = str(self._entry_default(CONF_MODEL, DEFAULT_MODEL))
+        model = entry_model
         if user_input is not None:
+            model = str(user_input.get(CONF_MODEL, model))
+            model_changed = model != (self._pending_model or entry_model)
+            model_changed_from_entry = model != entry_model
+            model_rated_power = get_model(model).get("rated_power")
+            user_input = dict(user_input)
+            if model_rated_power is not None:
+                user_input[CONF_RATED_POWER] = model_rated_power
+            elif model_changed:
+                user_input.pop(CONF_RATED_POWER, None)
+            self._pending_model = model
             try:
-                user_input = self._options_schema()(user_input)
+                user_input = self._options_schema(
+                    model, clear_configured_rated_power=model_changed_from_entry
+                )(user_input)
             except vol.Invalid:
                 errors["base"] = "invalid_input"
             else:
                 if not _lacks_rated_power(user_input):
+                    if (
+                        model_changed_from_entry
+                        and model_rated_power is None
+                        and has_remote_power(model)
+                    ):
+                        user_input[CONF_RATED_POWER] = None
                     return self.async_create_entry(title="", data=user_input)
                 errors["base"] = "rated_power_required"
         return self.async_show_form(
             step_id=step_id,
-            data_schema=self.add_suggested_values_to_schema(self._options_schema(), user_input),
+            data_schema=self.add_suggested_values_to_schema(
+                self._options_schema(
+                    model,
+                    clear_configured_rated_power=(
+                        user_input is not None
+                        and model != entry_model
+                    ),
+                ),
+                user_input,
+            ),
             errors=errors,
         )
