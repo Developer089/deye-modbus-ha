@@ -177,7 +177,7 @@ What to know:
 
 | Area | Entities |
 |------|----------|
-| Status | Run State |
+| Status | Run State, Grid Connection (three-phase: grid relay closed or open) |
 | PV | PV1/PV2 voltage, current, power (PV3/PV4 available, disabled by default) |
 | Battery | SOC, voltage, current, power, temperature (corrected capacity disabled by default) |
 | Battery BMS | Charge/discharge current limits, charge/discharge voltages, SOC and temperature reported by a lithium battery's BMS, registers 210–217 (disabled by default) |

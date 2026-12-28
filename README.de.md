@@ -179,7 +179,7 @@ Gut zu wissen:
 
 | Bereich | Entitäten |
 |---------|-----------|
-| Status | Run State |
+| Status | Run State, Grid Connection (dreiphasig: Netzrelais geschlossen oder offen) |
 | PV | Spannung, Strom und Leistung von PV1/PV2 (PV3/PV4 vorhanden, standardmäßig deaktiviert) |
 | Batterie | SOC, Spannung, Strom, Leistung, Temperatur (korrigierte Kapazität standardmäßig deaktiviert) |
 | Batterie-BMS | Lade-/Entladestromgrenze, Lade-/Entladespannung, SOC und Temperatur vom BMS einer Lithiumbatterie, Register 210–217 (standardmäßig deaktiviert) |
