@@ -75,6 +75,10 @@
       "name": "Einzelnes Register schreiben",
       "description": "Schreibt einen Wert in ein Holding-Register. Verwendet wird der in den Optionen gewählte Funktionscode (standardmäßig FC16, den Deye-Wechselrichter akzeptieren).",
       "fields": {
+        "config_entry_id": {
+          "name": "Wechselrichter",
+          "description": "Der Wechselrichter, in den geschrieben wird."
+        },
         "address": {
           "name": "Adresse",
           "description": "Adresse des Holding-Registers (dezimal, ohne Adress-Offset)."
@@ -89,6 +93,10 @@
       "name": "Mehrere Register schreiben (FC16)",
       "description": "Schreibt eine Liste von 16-Bit-Werten ab der angegebenen Adresse.",
       "fields": {
+        "config_entry_id": {
+          "name": "Wechselrichter",
+          "description": "Der Wechselrichter, in den geschrieben wird."
+        },
         "address": {
           "name": "Adresse",
           "description": "Adresse des ersten Holding-Registers."
@@ -103,6 +111,10 @@
       "name": "32-Bit-Wert schreiben (FC16)",
       "description": "Schreibt einen 32-Bit-Wert in zwei aufeinanderfolgende Register.",
       "fields": {
+        "config_entry_id": {
+          "name": "Wechselrichter",
+          "description": "Der Wechselrichter, in den geschrieben wird."
+        },
         "address": {
           "name": "Startadresse",
           "description": "Adresse des ersten der beiden Register."
@@ -116,6 +128,17 @@
           "description": "Welches Wort zuerst gespeichert ist: high_low oder low_high."
         }
       }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Es gibt kein Deye-Modbus-Gerät mit der ID {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "{title} ist nicht geladen."
+    },
+    "entry_is_charger": {
+      "message": "{title} ist eine Ladestation. Register können nur bei Wechselrichtern geschrieben werden."
     }
   }
 }

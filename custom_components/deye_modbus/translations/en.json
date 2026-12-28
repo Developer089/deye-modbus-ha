@@ -75,6 +75,10 @@
       "name": "Write single register",
       "description": "Writes one value to a holding register using the function code selected in the \"Write mode\" option (FC16 by default, which is what Deye inverters accept).",
       "fields": {
+        "config_entry_id": {
+          "name": "Inverter",
+          "description": "The inverter to write to."
+        },
         "address": {
           "name": "Address",
           "description": "Holding register address (decimal, before any address offset)."
@@ -89,6 +93,10 @@
       "name": "Write multiple registers (FC16)",
       "description": "Writes a list of 16-bit values starting at the address.",
       "fields": {
+        "config_entry_id": {
+          "name": "Inverter",
+          "description": "The inverter to write to."
+        },
         "address": {
           "name": "Address",
           "description": "Address of the first holding register."
@@ -103,6 +111,10 @@
       "name": "Write 32-bit value (FC16)",
       "description": "Writes a 32-bit value into two consecutive registers.",
       "fields": {
+        "config_entry_id": {
+          "name": "Inverter",
+          "description": "The inverter to write to."
+        },
         "address": {
           "name": "Base address",
           "description": "Address of the first of the two registers."
@@ -116,6 +128,17 @@
           "description": "Which word is stored first: high_low or low_high."
         }
       }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "There is no Deye Modbus device with the ID {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "{title} is not loaded."
+    },
+    "entry_is_charger": {
+      "message": "{title} is a charger. Registers can only be written to inverters."
     }
   }
 }
