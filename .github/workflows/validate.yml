@@ -43,7 +43,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install test dependencies
-        run: pip install pytest pyyaml
+        run: pip install pytest pyyaml voluptuous
 
       - name: Run tests
         run: pytest -q tests
