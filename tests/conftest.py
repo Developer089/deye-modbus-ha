@@ -63,7 +63,7 @@ def _install_stubs() -> None:
     )
     _stub("homeassistant.config_entries", ConfigEntry=object)
     _stub("homeassistant.exceptions", HomeAssistantError=Exception)
-    _stub("homeassistant.const", CONF_HOST="host")
+    _stub("homeassistant.const", CONF_HOST="host", CONF_PORT="port")
     _stub("homeassistant.helpers")
     _stub(
         "homeassistant.helpers.entity",

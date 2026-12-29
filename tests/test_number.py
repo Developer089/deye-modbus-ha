@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 
 def test_watt_policy_readback_preserves_fractional_register_step(number_module, models):
     entity = number_module.DeyeModbusNumber.__new__(number_module.DeyeModbusNumber)
@@ -20,10 +22,11 @@ def test_watt_policy_readback_preserves_fractional_register_step(number_module, 
     assert entity.native_value == 12.5
 
 
-def test_generic_model_readback_uses_configured_12500_watt_rating(
-    number_module, models, controls
+@pytest.mark.parametrize("configured_power", [12500, 3650])
+def test_generic_model_readback_uses_configured_rated_power(
+    number_module, models, controls, configured_power
 ):
-    rated_power = models.rated_power("sun_sg05lp3_3ph", 12500)
+    rated_power = models.rated_power("sun_sg05lp3_3ph", configured_power)
     control = next(
         control
         for control in models.apply_remote_power_unit(
@@ -43,4 +46,4 @@ def test_generic_model_readback_uses_configured_12500_watt_rating(
 
     entity._sync_from_sensor()
 
-    assert entity.native_value == 12.5
+    assert entity.native_value == rated_power / 1000

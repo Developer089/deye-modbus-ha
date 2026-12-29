@@ -35,10 +35,9 @@ def _any(*args, **kwargs):
 @pytest.fixture(scope="module")
 def flow_module():
     _install_stubs()
-    entries = types.ModuleType("homeassistant.config_entries")
+    entries = sys.modules["homeassistant.config_entries"]
     entries.ConfigFlow = entries.OptionsFlow = _Flow
     entries.ConfigEntry = object
-    sys.modules.setdefault("homeassistant.config_entries", entries)
     sys.modules["homeassistant"].config_entries = sys.modules["homeassistant.config_entries"]
     if not hasattr(sys.modules["homeassistant.core"], "callback"):
         sys.modules["homeassistant.core"].callback = lambda func: func
