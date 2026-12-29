@@ -50,10 +50,11 @@ def test_map_setpoints_use_tenths_of_a_percent(remote):
 def test_watt_mode_uses_watt_unit(models, controls):
     watt_controls = models.apply_remote_power_unit(controls, "watt", 12000)
     by_uid = {control["unique_id"]: control for control in watt_controls}
+    assert models.DEFAULT_WATT_STEP_POLICY == models.WATT_STEP_POLICY_ROUND
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
         assert by_uid[uid]["unit_of_measurement"] == "W"
         assert by_uid[uid]["step"] == 1
-        assert by_uid[uid]["watt_step_policy"] == models.DEFAULT_WATT_STEP_POLICY
+        assert by_uid[uid]["watt_step_policy"] == models.WATT_STEP_POLICY_ROUND
         assert by_uid[uid]["write_factor"] == 1000 / 12000
 
 
@@ -72,15 +73,24 @@ def test_watt_round_down_uses_register_resolution(models, controls):
 
 
 def test_watt_rounds_to_nearest_register_step(models):
-    assert models.watt_value_to_register(19, 12, models.WATT_STEP_POLICY_ROUND) == 2
-    assert models.watt_value_to_register(-19, 12, models.WATT_STEP_POLICY_ROUND) == -2
+    assert models.watt_value_to_register(5, 12, models.WATT_STEP_POLICY_ROUND) == 0
+    assert models.watt_value_to_register(6, 12, models.WATT_STEP_POLICY_ROUND) == 1
+    assert models.watt_value_to_register(12, 12, models.WATT_STEP_POLICY_ROUND) == 1
     assert models.watt_value_to_register(17, 12, models.WATT_STEP_POLICY_ROUND) == 1
+    assert models.watt_value_to_register(19, 12, models.WATT_STEP_POLICY_ROUND) == 2
+    assert models.watt_value_to_register(-5, 12, models.WATT_STEP_POLICY_ROUND) == 0
+    assert models.watt_value_to_register(-6, 12, models.WATT_STEP_POLICY_ROUND) == -1
+    assert models.watt_value_to_register(-12, 12, models.WATT_STEP_POLICY_ROUND) == -1
+    assert models.watt_value_to_register(-19, 12, models.WATT_STEP_POLICY_ROUND) == -2
+    assert models.watt_value_to_register(-12000, 12, models.WATT_STEP_POLICY_ROUND) == -12000/12
+    assert models.watt_value_to_register(-12500, 12, models.WATT_STEP_POLICY_ROUND) == -12504/12
 
 
 def test_watt_reject_policy_requires_exact_register_step(models):
     assert models.watt_value_to_register(24, 12, models.WATT_STEP_POLICY_REJECT) == 2
     with pytest.raises(ValueError, match="not aligned"):
         models.watt_value_to_register(19, 12, models.WATT_STEP_POLICY_REJECT)
+        models.watt_value_to_register(-7, 12, models.WATT_STEP_POLICY_REJECT)
 
 
 def test_watt_reject_policy_exposes_only_register_steps(models, controls):

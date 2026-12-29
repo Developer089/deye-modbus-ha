@@ -115,7 +115,9 @@ class DeyeModbusNumber(CoordinatorEntity[dict[str, Any]], NumberEntity):
             val *= self._read_factor
             step = self._attr_native_step or 1.0
             minv, maxv = self._attr_native_min_value, self._attr_native_max_value
-            self._value = round(max(minv, min(maxv, round(val / step) * step)), 6)
+            if not self._watt_step_policy:
+                val = round(val / step) * step
+            self._value = round(max(minv, min(maxv, val)), 6)
         except Exception:  # noqa: BLE001
             pass
 

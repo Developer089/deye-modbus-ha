@@ -26,9 +26,7 @@ from .const import (
     CONF_LOGGER_SERIAL, CHARGER_UNIT_IDS, CHARGER_DEVICE_TYPE,
     CONF_RATED_POWER, MIN_RATED_POWER, MAX_RATED_POWER,
     CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT, REMOTE_POWER_UNITS, REMOTE_POWER_UNIT_WATT,
-    CONF_ROUND_DOWN_WATT_SETPOINTS, CONF_WATT_STEP_POLICY,
-    WATT_STEP_POLICIES, WATT_STEP_POLICY_REJECT,
-    WATT_STEP_POLICY_ROUND_DOWN,
+    CONF_WATT_STEP_POLICY, DEFAULT_WATT_STEP_POLICY, WATT_STEP_POLICIES,
 )
 from .models import (
     MODELS, model_options, charger_phases, get_model,
@@ -171,12 +169,7 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             unit = DEFAULT_REMOTE_POWER_UNIT
         step_policy = self._entry_default(CONF_WATT_STEP_POLICY, None)
         if step_policy not in WATT_STEP_POLICIES:
-            legacy_round_down = self._entry_default(CONF_ROUND_DOWN_WATT_SETPOINTS, None)
-            step_policy = (
-                WATT_STEP_POLICY_ROUND_DOWN
-                if legacy_round_down is None or legacy_round_down is True
-                else WATT_STEP_POLICY_REJECT
-            )
+            step_policy = DEFAULT_WATT_STEP_POLICY
         model_rated_power = get_model(model).get("rated_power")
         suggested_rated_power = model_rated_power
         if suggested_rated_power is None and not clear_configured_rated_power:

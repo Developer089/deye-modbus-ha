@@ -40,6 +40,14 @@ class _DataUpdateCoordinator:
         return None
 
 
+class _CoordinatorEntity:
+    def __init__(self, coordinator):
+        self.coordinator = coordinator
+
+    def __class_getitem__(cls, item):
+        return cls
+
+
 class _UpdateFailed(Exception):
     pass
 
@@ -47,10 +55,26 @@ class _UpdateFailed(Exception):
 def _install_stubs() -> None:
     _stub("homeassistant")
     _stub("homeassistant.core", HomeAssistant=object)
+    _stub("homeassistant.components")
+    _stub(
+        "homeassistant.components.number",
+        NumberEntity=object,
+        NumberMode=types.SimpleNamespace(SLIDER="slider", BOX="box"),
+    )
+    _stub("homeassistant.config_entries", ConfigEntry=object)
+    _stub("homeassistant.exceptions", HomeAssistantError=Exception)
+    _stub("homeassistant.const", CONF_HOST="host")
     _stub("homeassistant.helpers")
+    _stub(
+        "homeassistant.helpers.entity",
+        EntityCategory=types.SimpleNamespace(CONFIG="config", DIAGNOSTIC="diagnostic"),
+        DeviceInfo=dict,
+    )
+    _stub("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
     _stub(
         "homeassistant.helpers.update_coordinator",
         DataUpdateCoordinator=_DataUpdateCoordinator,
+        CoordinatorEntity=_CoordinatorEntity,
         UpdateFailed=_UpdateFailed,
     )
     _stub("pymodbus")
@@ -101,6 +125,12 @@ def solarman_v5():
 @pytest.fixture(scope="session")
 def charger():
     return _load("charger")
+
+
+@pytest.fixture(scope="session")
+def number_module():
+    _install_stubs()
+    return _load("number")
 
 
 @pytest.fixture(scope="session")
