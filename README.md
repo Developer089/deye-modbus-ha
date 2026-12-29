@@ -199,7 +199,7 @@ What to know:
 | Number (battery) | Equalization / Absorption / Float / Empty / Shutdown / Restart / Low voltage, Equalization cycle and time, Temperature compensation, Resistance, Charge efficiency |
 | Number (charging) | Grid Charge Start Voltage / SOC, Generator Charge Start Voltage / SOC, Generator Charge Current, Generator Max Run Time / Cooling Time / Min Solar Power |
 | Number (other) | Zero Export Power, Smart Load On / Off Voltage and SOC, Grid / Generator Peak Shaving Power, Grid Reconnect Time, Grid Frequency High/Low limits, AC Couple Frequency High |
-| Time-of-use | Master switch + weekday switches, and 6 slots × Time / End / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid+Generator) |
+| Time-of-use | Master switch + weekday switches, and 6 slots × Time / End / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid+Generator) / Sell |
 | Remote control (three-phase, disabled by default) | Remote Mode, Remote Mode Watchdog Time, Remote Power / Battery / AC Power Control Mode, Remote Battery Power, Remote Battery SOC, Remote Output Power (registers 1100–1111, protocol V105.4) — see [Remote control](#remote-control-registers-11001111) |
 
 ### Time of use (TOU)
@@ -212,6 +212,7 @@ The entities mirror the *Time of Use* table on the inverter screen:
 - **TOU N Power** is the battery power limit (W) during the slot.
 - **TOU N Voltage** / **TOU N SOC** is the level the battery is held at in the slot: it is discharged down to it, and charged up to it when a charge source is allowed. The inverter uses **only one of the two** — the read-only **Battery Control Mode** sensor tells you which (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Batteries without BMS communication normally run in voltage mode.
 - **TOU N Charge Source** allows charging from the grid and/or generator in the slot.
+- **TOU N Sell** (three-phase only) is the slot's *Sell* option on the inverter. Tested on a SUN-12K-SG05LP3; other models and older firmware may not have it.
 
 **Gaps between slots.** The six slots always cover the whole day, so a "break" is a slot of its own. To make slot N do nothing special, set *TOU N Charge Source* to `Off` and *TOU N SOC* (or *TOU N Voltage*) to your *Battery Low SOC* level: the battery then behaves as it would without time of use.
 
@@ -359,7 +360,7 @@ IP adresu měniče najdete v seznamu klientů DHCP na routeru; doporučuje se na
 
 Integrace zpřístupní senzory (FV panely, baterie, síť import/export, zátěž, teploty, denní i celková energie) a ovládací prvky (režim práce, prodej do sítě, nabíjení ze sítě/generátoru, Energy Pattern, limity proudu a SOC baterie, napětí baterie, start nabíjení ze sítě a z generátoru, Smart Load, peak shaving, maximální prodejní výkon, programování podle času – TOU). Některé entity jsou ve výchozím stavu **vypnuté** (PV3/PV4, detaily po fázích) — zapnete je v nastavení dané entity.
 
-**TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Day 1 Monday … TOU Day 7 Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU N Time**), konec (**TOU N End**), limit výkonu baterie (**TOU N Power**), cílovou úroveň baterie (**TOU N Voltage** nebo **TOU N SOC**) a povolený zdroj nabíjení (**TOU N Charge Source**). Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
+**TOU (Time of Use):** přepínač **Time Of Use** zapíná celý plán, **TOU Day 1 Monday … TOU Day 7 Sunday** vybírají dny. Každý ze 6 slotů má začátek (**TOU N Time**), konec (**TOU N End**), limit výkonu baterie (**TOU N Power**), cílovou úroveň baterie (**TOU N Voltage** nebo **TOU N SOC**) a povolený zdroj nabíjení (**TOU N Charge Source**). Třífázové měniče mají navíc volbu *Sell* pro každý slot (**TOU N Sell**), vyzkoušenou na SUN-12K-SG05LP3; jiné modely a starší firmware ji mít nemusí. Měnič používá jen jednu z cílových hodnot — kterou, ukazuje senzor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Baterie bez komunikace s BMS běží obvykle v napěťovém režimu.
 
 **Konec pásma (TOU N End):** měnič konec pásma neukládá — pásmo končí tam, kde začíná další. *TOU N End* je proto **stejný registr jako TOU N+1 Time**: nastavení *TOU 1 End* na 06:00 posune začátek pásma 2 na 06:00 (*TOU 6 End* posune začátek pásma 1). Mezera mezi pásmy je samostatné pásmo: nastavte mu *Charge Source* na `Off` a *SOC* (nebo *Voltage*) na úroveň *Battery Low SOC*.
 

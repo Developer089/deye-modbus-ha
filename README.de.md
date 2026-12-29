@@ -201,7 +201,7 @@ Gut zu wissen:
 | Zahl (Batterie) | Equalization / Absorption / Float / Empty / Shutdown / Restart / Low Voltage, Zyklus und Dauer der Ausgleichsladung, Temperaturkompensation, Innenwiderstand, Ladewirkungsgrad |
 | Zahl (Laden) | Grid Charge Start Voltage / SOC, Generator Charge Start Voltage / SOC, Generator Charge Current, Generator Max Run Time / Cooling Time / Min Solar Power |
 | Zahl (Sonstiges) | Zero Export Power, Smart Load On / Off Voltage und SOC, Grid / Generator Peak Shaving Power, Grid Reconnect Time, Grid Frequency High/Low, AC Couple Frequency High |
-| Time of Use | Hauptschalter und Wochentage sowie 6 Zeitfenster × Time / End / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid + Generator) |
+| Time of Use | Hauptschalter und Wochentage sowie 6 Zeitfenster × Time / End / Power / Voltage / SOC / Charge Source (Off / Grid / Generator / Grid + Generator) / Sell |
 | Fernsteuerung (dreiphasig, standardmäßig deaktiviert) | Remote Mode, Remote Mode Watchdog Time, Remote Power / Battery / AC Power Control Mode, Remote Battery Power, Remote Battery SOC, Remote Output Power (Register 1100–1111, Protokoll V105.4) – siehe [Fernsteuerung](#fernsteuerung-register-11001111) |
 
 ### Time of Use (TOU)
@@ -214,6 +214,7 @@ Die Entitäten entsprechen der Tabelle *Time of Use* auf dem Display des Wechsel
 - **TOU N Power** begrenzt die Batterieleistung (W) im Zeitfenster.
 - **TOU N Voltage** / **TOU N SOC** ist das Niveau, auf dem die Batterie im Zeitfenster gehalten wird: Sie wird bis dahin entladen und, wenn eine Ladequelle erlaubt ist, bis dahin geladen. Der Wechselrichter nutzt **nur einen der beiden Werte** – welchen, zeigt der Sensor **Battery Control Mode** (`Voltage` → TOU N Voltage, `Capacity (SOC)` → TOU N SOC). Batterien ohne BMS-Kommunikation laufen normalerweise im Spannungsmodus.
 - **TOU N Charge Source** erlaubt im Zeitfenster das Laden aus dem Netz und/oder vom Generator.
+- **TOU N Sell** (nur dreiphasig) ist die Option *Sell* des Zeitfensters am Wechselrichter. Getestet an einem SUN-12K-SG05LP3; andere Modelle und ältere Firmware haben sie möglicherweise nicht.
 
 **Pausen zwischen Zeitfenstern.** Die sechs Zeitfenster decken immer den ganzen Tag ab, eine „Pause“ ist also ein eigenes Zeitfenster. Damit in Zeitfenster N nichts Besonderes geschieht, setze *TOU N Charge Source* auf `Off` und *TOU N SOC* (oder *TOU N Voltage*) auf den Wert von *Battery Low SOC*: Die Batterie verhält sich dann wie ohne Time of Use.
 
