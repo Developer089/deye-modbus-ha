@@ -108,7 +108,9 @@ def test_rated_power_of_the_model_wins(models):
 
 def test_remote_power_scaling_uses_selected_model_rated_power(models, controls):
     rated_power = models.rated_power("sun15k_sg05lp3", 12000)
-    watt_controls = models.apply_remote_power_unit(controls, "watt", rated_power)
+    watt_controls = models.apply_remote_power_unit(
+        controls, "watt", rated_power, models.WATT_STEP_POLICY_REJECT
+    )
     by_uid = _by_uid(watt_controls)
 
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):

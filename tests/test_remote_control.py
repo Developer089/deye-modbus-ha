@@ -52,19 +52,60 @@ def test_watt_mode_uses_watt_unit(models, controls):
     by_uid = {control["unique_id"]: control for control in watt_controls}
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
         assert by_uid[uid]["unit_of_measurement"] == "W"
-        assert by_uid[uid]["step"] == 12000 / 1000.0
+        assert by_uid[uid]["step"] == 1
+        assert by_uid[uid]["watt_step_policy"] == models.DEFAULT_WATT_STEP_POLICY
         assert by_uid[uid]["write_factor"] == 1000 / 12000
+
+
+def test_watt_round_down_uses_register_resolution(models, controls):
+    watt_controls = models.apply_remote_power_unit(
+        controls, "watt", 12000, models.WATT_STEP_POLICY_ROUND_DOWN
+    )
+    by_uid = {control["unique_id"]: control for control in watt_controls}
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        control = by_uid[uid]
+        assert control["step"] == 1
+        assert models.watt_value_to_register(-15, control["read_factor"], control["watt_step_policy"]) == -1
+        assert models.watt_value_to_register(19, control["read_factor"], control["watt_step_policy"]) == 1
+        assert models.watt_value_to_register(-15, control["read_factor"], control["watt_step_policy"]) * control["read_factor"] == -12
+        assert models.watt_value_to_register(19, control["read_factor"], control["watt_step_policy"]) * control["read_factor"] == 12
+
+
+def test_watt_rounds_to_nearest_register_step(models):
+    assert models.watt_value_to_register(19, 12, models.WATT_STEP_POLICY_ROUND) == 2
+    assert models.watt_value_to_register(-19, 12, models.WATT_STEP_POLICY_ROUND) == -2
+    assert models.watt_value_to_register(17, 12, models.WATT_STEP_POLICY_ROUND) == 1
+
+
+def test_watt_reject_policy_requires_exact_register_step(models):
+    assert models.watt_value_to_register(24, 12, models.WATT_STEP_POLICY_REJECT) == 2
+    with pytest.raises(ValueError, match="not aligned"):
+        models.watt_value_to_register(19, 12, models.WATT_STEP_POLICY_REJECT)
+
+
+def test_watt_reject_policy_exposes_only_register_steps(models, controls):
+    watt_controls = models.apply_remote_power_unit(
+        controls, "watt", 12000, models.WATT_STEP_POLICY_REJECT
+    )
+    by_uid = {control["unique_id"]: control for control in watt_controls}
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert by_uid[uid]["step"] == 12
+        assert by_uid[uid]["watt_step_policy"] == models.WATT_STEP_POLICY_REJECT
 
 
 @pytest.mark.parametrize("rated_power", [5000, 12000, 15000])
 def test_watt_steps_convert_to_exact_register_steps(models, controls, rated_power):
-    watt_controls = models.apply_remote_power_unit(controls, "watt", rated_power)
+    watt_controls = models.apply_remote_power_unit(
+        controls, "watt", rated_power, models.WATT_STEP_POLICY_REJECT
+    )
     by_uid = {control["unique_id"]: control for control in watt_controls}
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
         control = by_uid[uid]
         for register_step in range(-1200, 1201):
             watts = register_step * control["step"]
-            assert watts * control["write_factor"] == pytest.approx(register_step)
+            assert models.watt_value_to_register(
+                watts, control["read_factor"], control["watt_step_policy"]
+            ) == register_step
 
 
 def test_readbacks_follow_enabled_entities(optional, controls):

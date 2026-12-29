@@ -22,8 +22,19 @@ CONF_EXPERIMENTAL_CONTROL: Final = "experimental_control"
 CONF_CHARGER_PHASES: Final = "charger_phases"
 CONF_RATED_POWER: Final = "rated_power"
 CONF_REMOTE_POWER_UNIT: Final = "remote_power_unit"
+CONF_ROUND_DOWN_WATT_SETPOINTS: Final = "round_down_watt_setpoints"
+CONF_WATT_STEP_POLICY: Final = "watt_step_policy"
 REMOTE_POWER_UNIT_PERCENT: Final = "percent"
 REMOTE_POWER_UNIT_WATT: Final = "watt"
+WATT_STEP_POLICY_ROUND_DOWN: Final = "round_down"
+WATT_STEP_POLICY_REJECT: Final = "reject"
+WATT_STEP_POLICY_ROUND: Final = "round"
+WATT_STEP_POLICIES: Final = (
+    WATT_STEP_POLICY_ROUND_DOWN,
+    WATT_STEP_POLICY_REJECT,
+    WATT_STEP_POLICY_ROUND,
+)
+DEFAULT_WATT_STEP_POLICY: Final = WATT_STEP_POLICY_ROUND_DOWN
 REMOTE_POWER_UNITS: Final = (
     REMOTE_POWER_UNIT_PERCENT,
     REMOTE_POWER_UNIT_WATT,
