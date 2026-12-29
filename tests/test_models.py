@@ -94,7 +94,7 @@ def test_remote_power_controls_use_configured_rated_power(models, controls):
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
         assert limited[uid]["min"] == -18000
         assert limited[uid]["max"] == 18000
-        assert limited[uid]["step"] == 1
+        assert limited[uid]["step"] == 15000 / 1000.0
         assert limited[uid]["unit_of_measurement"] == "W"
         assert limited[uid]["write_factor"] == 1000 / 15000
         assert limited[uid]["read_factor"] == 15000 / 1000
@@ -104,6 +104,17 @@ def test_rated_power_of_the_model_wins(models):
     assert models.rated_power("sun12k_sg05lp3") == 12000
     # Left over from a 12K after the model was changed.
     assert models.rated_power("sun15k_sg05lp3", 12000) == 15000
+
+
+def test_remote_power_scaling_uses_selected_model_rated_power(models, controls):
+    rated_power = models.rated_power("sun15k_sg05lp3", 12000)
+    watt_controls = models.apply_remote_power_unit(controls, "watt", rated_power)
+    by_uid = _by_uid(watt_controls)
+
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert by_uid[uid]["step"] == 15
+        assert by_uid[uid]["write_factor"] == 1000 / 15000
+        assert by_uid[uid]["read_factor"] == 15000 / 1000
 
 
 @pytest.mark.parametrize("configured", [None, "", 0, 100, 999, 100001, "abc"])

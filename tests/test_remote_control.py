@@ -40,10 +40,31 @@ def test_watchdog_cannot_be_switched_off(remote):
 def test_map_setpoints_use_tenths_of_a_percent(remote):
     for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
         assert remote[uid]["unit_of_measurement"] == "%"
+        assert remote[uid]["step"] == 0.1
         assert remote[uid]["write_factor"] == 10
     assert remote["remote_battery_soc"]["write_factor"] == 10
     assert not remote["remote_battery_soc"].get("signed")
     assert remote["remote_battery_constant_power"]["signed"] is True
+
+
+def test_watt_mode_uses_watt_unit(models, controls):
+    watt_controls = models.apply_remote_power_unit(controls, "watt", 12000)
+    by_uid = {control["unique_id"]: control for control in watt_controls}
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        assert by_uid[uid]["unit_of_measurement"] == "W"
+        assert by_uid[uid]["step"] == 12000 / 1000.0
+        assert by_uid[uid]["write_factor"] == 1000 / 12000
+
+
+@pytest.mark.parametrize("rated_power", [5000, 12000, 15000])
+def test_watt_steps_convert_to_exact_register_steps(models, controls, rated_power):
+    watt_controls = models.apply_remote_power_unit(controls, "watt", rated_power)
+    by_uid = {control["unique_id"]: control for control in watt_controls}
+    for uid in ("remote_battery_constant_power", "remote_setting_inv_output_power_3phase"):
+        control = by_uid[uid]
+        for register_step in range(-1200, 1201):
+            watts = register_step * control["step"]
+            assert watts * control["write_factor"] == pytest.approx(register_step)
 
 
 def test_readbacks_follow_enabled_entities(optional, controls):

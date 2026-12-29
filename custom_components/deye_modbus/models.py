@@ -240,7 +240,7 @@ def apply_rated_power(controls: list[dict[str, Any]], rated_power_w: int) -> lis
                 **control,
                 "min": -limit_w,
                 "max": limit_w,
-                "step": 1,
+                "step": rated_power_w / 1000.0,
                 # The register holds 0.1 % of the rated power.
                 "write_factor": 1000.0 / rated_power_w,
                 "read_factor": rated_power_w / 1000.0,
