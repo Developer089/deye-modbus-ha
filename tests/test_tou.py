@@ -1,9 +1,22 @@
-"""Derived "TOU N End" controls."""
+"""Time-of-use controls."""
 from __future__ import annotations
 
 
 def _starts(controls):
     return {c["unique_id"]: c for c in controls if c["unique_id"].startswith("tou_time_")}
+
+
+def test_sell_switches_share_slot_registers_without_overlapping_charge_bits(controls):
+    sells = [c for c in controls if c["unique_id"].startswith("tou_sell_")]
+    assert [c["unique_id"] for c in sells] == [f"tou_sell_{n}" for n in range(1, 7)]
+    by_id = {c["unique_id"]: c for c in controls}
+    for slot, sell in enumerate(sells, 1):
+        charge = by_id[f"tou_charge_{slot}"]
+        assert sell["type"] == "switch"
+        assert sell["register_type"] == "holding"
+        assert sell["address"] == charge["address"] == 171 + slot
+        assert sell["mask"] == 0x20
+        assert sell["mask"] & charge["mask"] == 0
 
 
 def test_one_end_per_slot(tou, controls):
