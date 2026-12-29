@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 ### Added
 - **TOU 1 Sell … TOU 6 Sell** switches for three-phase inverters (#26, thanks @btomala): the *Sell* option of each time-of-use slot, bit 5 of registers 172–177. The other bits of the register, such as the charge source, are kept. Tested by the contributor on a SUN-12K-SG05LP3; not verified on other models.
