@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Option **Watt values between two register steps** for the remote power setpoints in watts (#29, thanks @mk-devs): round to the nearest step (default, as before), round down, or reject the value with an error. One step is 0.1 % of the rated power.
+
+### Fixed
+- The remote power setpoints in watts show the exact value of the register when the rated power is not a multiple of 1000 W, for example 12.5 W instead of 12 W on a 12.5 kW inverter (#29).
+
 ## 0.6.0
 
 ### Added
