@@ -15,6 +15,7 @@ from .charger import ChargerControl, ChargerControlError
 from .const import DOMAIN
 from .coordinator import DeyeModbusCoordinator
 from .device_helper import build_device_info
+from .models import watt_value_to_register
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,6 +64,7 @@ class DeyeModbusNumber(CoordinatorEntity[dict[str, Any]], NumberEntity):
             except ValueError:
                 _LOGGER.warning("Unknown entity_category %r for %s", ec, self._attr_name)
         self._write_factor = float(cfg.get("write_factor", 1.0))
+        self._watt_step_policy = cfg.get("watt_step_policy")
         self._signed = bool(cfg.get("signed", False))
         self._read_uid: Optional[str] = cfg.get("read_unique_id")
         # The read-back sensor holds the raw register, so by default undo the
@@ -78,8 +80,18 @@ class DeyeModbusNumber(CoordinatorEntity[dict[str, Any]], NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         step = self._attr_native_step or 1.0
         minv, maxv = self._attr_native_min_value, self._attr_native_max_value
-        v = round(max(minv, min(maxv, round(value / step) * step)), 6)
-        raw = int(round(v * self._write_factor))
+        if self._watt_step_policy:
+            v = round(max(minv, min(maxv, value)), 6)
+            try:
+                raw = watt_value_to_register(v, self._read_factor, self._watt_step_policy)
+            except ValueError as err:
+                raise HomeAssistantError(
+                    f"{v} W is not aligned to the inverter's register step ({self._read_factor} W)"
+                ) from err
+            v = round(raw * self._read_factor, 6)
+        else:
+            v = round(max(minv, min(maxv, round(value / step) * step)), 6)
+            raw = int(round(v * self._write_factor))
         if self._signed and raw < 0:
             raw &= 0xFFFF
         ok = await self._coordinator.write_single_register(self._address, raw)
@@ -103,7 +115,9 @@ class DeyeModbusNumber(CoordinatorEntity[dict[str, Any]], NumberEntity):
             val *= self._read_factor
             step = self._attr_native_step or 1.0
             minv, maxv = self._attr_native_min_value, self._attr_native_max_value
-            self._value = round(max(minv, min(maxv, round(val / step) * step)), 6)
+            if not self._watt_step_policy:
+                val = round(val / step) * step
+            self._value = round(max(minv, min(maxv, val)), 6)
         except Exception:  # noqa: BLE001
             pass
 

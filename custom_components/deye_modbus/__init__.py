@@ -19,6 +19,7 @@ from .const import (
     CONF_LOGGER_SERIAL, TRANSPORT_SOLARMAN_V5,
     CONF_EXPERIMENTAL_CONTROL, CONF_CHARGER_PHASES,
     CONF_RATED_POWER, CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT,
+    CONF_WATT_STEP_POLICY, DEFAULT_WATT_STEP_POLICY, WATT_STEP_POLICIES,
 )
 from .charger import ChargerControl
 from .coordinator import DeyeModbusCoordinator, RegisterDef
@@ -183,10 +184,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         sensors_cfg, controls_cfg, lambda c: _control_is_enabled(hass, entry, c)
     )
     controls_cfg = apply_model_limits(controls_cfg, model_key)
+    watt_step_policy = entry.options.get(CONF_WATT_STEP_POLICY)
+    if watt_step_policy not in WATT_STEP_POLICIES:
+        watt_step_policy = DEFAULT_WATT_STEP_POLICY
     controls_cfg = apply_remote_power_unit(
         controls_cfg,
         entry.options.get(CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT),
         rated_power(model_key, entry.options.get(CONF_RATED_POWER)),
+        watt_step_policy,
     )
     controls_cfg += derive_tou_end_controls(controls_cfg)
     _LOGGER.info("Deye map path: %s (%s sensors, %s controls)",

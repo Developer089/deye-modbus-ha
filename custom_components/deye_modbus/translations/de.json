@@ -37,6 +37,7 @@
           "scan_interval": "Abfrageintervall (s)",
           "rated_power": "Nennleistung des Wechselrichters (W), nur für Modelle ohne feste Größe",
           "remote_power_unit": "Einheit der Remote-Leistungswerte",
+          "watt_step_policy": "Wattwerte zwischen zwei Registerschritten (0,1 % der Nennleistung)",
           "transport": "Übertragung (tcp / rtutcp)",
           "address_offset": "Adress-Offset",
           "baudrate": "Baudrate (RTU über TCP)",
@@ -67,6 +68,13 @@
       "options": {
         "percent": "Prozent (%)",
         "watt": "Watt (W)"
+      }
+    },
+    "watt_step_policy": {
+      "options": {
+        "round_down": "Abrunden",
+        "reject": "Unpassende Werte abweisen",
+        "round": "Runden"
       }
     }
   },

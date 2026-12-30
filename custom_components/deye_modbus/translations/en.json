@@ -37,6 +37,7 @@
           "scan_interval": "Scan interval (s)",
           "rated_power": "Rated inverter power (W), only used when the model has no fixed size",
           "remote_power_unit": "Remote power setpoint unit",
+          "watt_step_policy": "Watt values between two register steps (0.1% of rated power)",
           "transport": "Transport (tcp / rtutcp)",
           "address_offset": "Address offset",
           "baudrate": "Baud rate (RTU over TCP)",
@@ -67,6 +68,13 @@
       "options": {
         "percent": "Percent (%)",
         "watt": "Watts (W)"
+      }
+    },
+    "watt_step_policy": {
+      "options": {
+        "round_down": "Round down",
+        "reject": "Reject incompatible values",
+        "round": "Round to nearest"
       }
     }
   },

@@ -14,10 +14,14 @@ inverter's datasheet. Entity IDs never depend on the model.
 This module must not import Home Assistant: the tests load it on its own.
 """
 from __future__ import annotations
+from decimal import Decimal
 from typing import Any, Final
 
 from .const import (
-    MAX_RATED_POWER, MIN_RATED_POWER, REMOTE_POWER_UNIT_PERCENT, REMOTE_POWER_UNIT_WATT,
+    DEFAULT_WATT_STEP_POLICY, MAX_RATED_POWER, MIN_RATED_POWER,
+    REMOTE_POWER_UNIT_PERCENT, REMOTE_POWER_UNIT_WATT,
+    WATT_STEP_POLICY_REJECT, WATT_STEP_POLICY_ROUND, WATT_STEP_POLICY_ROUND_DOWN,
+    WATT_STEP_POLICIES,
 )
 
 # Three-phase low-voltage hybrid protocol (device type 0x0500).
@@ -240,7 +244,7 @@ def apply_rated_power(controls: list[dict[str, Any]], rated_power_w: int) -> lis
                 **control,
                 "min": -limit_w,
                 "max": limit_w,
-                "step": 1,
+                "step": rated_power_w / 1000.0,
                 # The register holds 0.1 % of the rated power.
                 "write_factor": 1000.0 / rated_power_w,
                 "read_factor": rated_power_w / 1000.0,
@@ -250,12 +254,56 @@ def apply_rated_power(controls: list[dict[str, Any]], rated_power_w: int) -> lis
     return result
 
 
+def watt_value_to_register(
+    watts: float,
+    watts_per_register_step: float,
+    policy: str,
+) -> int:
+    """Convert watts to a register value using the selected step policy."""
+    steps = Decimal(str(watts)) / Decimal(str(watts_per_register_step))
+    if policy == WATT_STEP_POLICY_ROUND_DOWN:
+        return int(steps)
+    if policy == WATT_STEP_POLICY_REJECT:
+        if steps != steps.to_integral_value():
+            raise ValueError("Watt value is not aligned to a register step")
+        return int(steps)
+    if policy == WATT_STEP_POLICY_ROUND:
+        return int(steps.to_integral_value(rounding="ROUND_HALF_UP"))
+    raise ValueError(f"Unsupported watt step policy: {policy!r}")
+
+
 def apply_remote_power_unit(
-    controls: list[dict[str, Any]], unit: str, rated_power_w: int | None
+    controls: list[dict[str, Any]],
+    unit: str,
+    rated_power_w: int | None,
+    watt_step_policy: str = DEFAULT_WATT_STEP_POLICY,
 ) -> list[dict[str, Any]]:
     """Apply the selected unit; without a rated power the setpoints stay in %."""
     if unit == REMOTE_POWER_UNIT_WATT:
-        return list(controls) if rated_power_w is None else apply_rated_power(controls, rated_power_w)
+        if rated_power_w is None:
+            return list(controls)
+        result = apply_rated_power(controls, rated_power_w)
+        if watt_step_policy not in WATT_STEP_POLICIES:
+            raise ValueError(f"Unsupported watt step policy: {watt_step_policy!r}")
+        if watt_step_policy == WATT_STEP_POLICY_REJECT:
+            return [
+                {**control, "watt_step_policy": watt_step_policy}
+                if control.get("unique_id") in _REMOTE_POWER_CONTROLS
+                else control
+                for control in result
+            ]
+        if watt_step_policy in (WATT_STEP_POLICY_ROUND_DOWN, WATT_STEP_POLICY_ROUND):
+            result = [
+                {
+                    **control,
+                    "step": 1,
+                    "watt_step_policy": watt_step_policy,
+                }
+                if control.get("unique_id") in _REMOTE_POWER_CONTROLS
+                else control
+                for control in result
+            ]
+        return result
     if unit == REMOTE_POWER_UNIT_PERCENT:
         return list(controls)
     raise ValueError(f"Unsupported remote power unit: {unit!r}")

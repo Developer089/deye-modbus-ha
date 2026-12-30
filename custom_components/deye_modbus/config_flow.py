@@ -26,6 +26,7 @@ from .const import (
     CONF_LOGGER_SERIAL, CHARGER_UNIT_IDS, CHARGER_DEVICE_TYPE,
     CONF_RATED_POWER, MIN_RATED_POWER, MAX_RATED_POWER,
     CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT, REMOTE_POWER_UNITS, REMOTE_POWER_UNIT_WATT,
+    CONF_WATT_STEP_POLICY, DEFAULT_WATT_STEP_POLICY, WATT_STEP_POLICIES,
 )
 from .models import (
     MODELS, model_options, charger_phases, get_model,
@@ -166,6 +167,9 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         unit = self._entry_default(CONF_REMOTE_POWER_UNIT, DEFAULT_REMOTE_POWER_UNIT)
         if unit not in REMOTE_POWER_UNITS:
             unit = DEFAULT_REMOTE_POWER_UNIT
+        step_policy = self._entry_default(CONF_WATT_STEP_POLICY, None)
+        if step_policy not in WATT_STEP_POLICIES:
+            step_policy = DEFAULT_WATT_STEP_POLICY
         model_rated_power = get_model(model).get("rated_power")
         suggested_rated_power = model_rated_power
         if suggested_rated_power is None and not clear_configured_rated_power:
@@ -175,6 +179,13 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
                 SelectSelectorConfig(
                     translation_key="remote_power_unit",
                     options=list(REMOTE_POWER_UNITS),
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Optional(CONF_WATT_STEP_POLICY, default=step_policy): SelectSelector(
+                SelectSelectorConfig(
+                    translation_key="watt_step_policy",
+                    options=list(WATT_STEP_POLICIES),
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
