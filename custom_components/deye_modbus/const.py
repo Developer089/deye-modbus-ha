@@ -53,9 +53,12 @@ DEFAULT_REMOTE_POWER_UNIT: Final = REMOTE_POWER_UNIT_PERCENT
 MIN_RATED_POWER: Final = 1000
 MAX_RATED_POWER: Final = 100000
 
-# EV chargers are reached through their own logger, which wraps Modbus in the
-# Solarman V5 protocol. They answer on one of these Modbus IDs.
+# Some loggers wrap Modbus in the Solarman V5 protocol on port 8899. Inverters
+# behind them are read-only so far.
 TRANSPORT_SOLARMAN_V5: Final = "solarman_v5"
+TRANSPORTS: Final = ("tcp", "rtutcp", TRANSPORT_SOLARMAN_V5)
+
+# EV chargers are always reached that way. They answer on one of these Modbus IDs.
 CHARGER_UNIT_IDS: Final = (162, 3)
 CHARGER_DEVICE_TYPE: Final = 0x0904
 

@@ -4,11 +4,12 @@
     "step": {
       "user": {
         "title": "Deye-Wechselrichter verbinden",
-        "description": "Wähle das Modell deines Wechselrichters und gib die Modbus-Verbindungsdaten ein. Die WLAN-/LAN-Logger von Deye stellen Modbus TCP meist auf Port 8899 bereit, RS485-zu-TCP-Gateways üblicherweise auf Port 502.",
+        "description": "Wähle das Modell deines Wechselrichters und gib die Modbus-Verbindungsdaten ein. Die WLAN-/LAN-Logger von Deye stellen Modbus TCP meist auf Port 8899 bereit, RS485-zu-TCP-Gateways üblicherweise auf Port 502. Wenn der Logger das Protokoll Solarman V5 verwendet (im Protokoll stehen „Invalid Modbus protocol id“ und Daten, die mit 0xa5 beginnen), wähle die Übertragung solarman_v5; der Wechselrichter wird dann nur ausgelesen. Bei Wallboxen wird die Übertragung ignoriert.",
         "data": {
           "model": "Wechselrichtermodell",
           "host": "Host / IP-Adresse",
           "port": "Port",
+          "transport": "Übertragung (tcp / rtutcp / solarman_v5)",
           "unit_id": "Modbus-Geräte-ID (Slave)",
           "scan_interval": "Abfrageintervall (s)"
         }
@@ -19,13 +20,21 @@
         "data": {
           "logger_serial": "Seriennummer des Loggers"
         }
+      },
+      "logger": {
+        "title": "Solarman-V5-Logger",
+        "description": "Gib die Seriennummer des Wechselrichter-Loggers ein. Sie steht in den Geräteinformationen auf der Webseite des Loggers, die sich öffnet, wenn du seine IP-Adresse im Browser eingibst, und meist auch auf dem Aufkleber des Loggers. Über diese Übertragung wird der Wechselrichter nur ausgelesen.",
+        "data": {
+          "logger_serial": "Seriennummer des Loggers"
+        }
       }
     },
     "abort": {
       "already_configured": "Dieses Gerät ist bereits konfiguriert."
     },
     "error": {
-      "cannot_connect": "Keine Antwort von der Wallbox. Prüfe IP-Adresse, Port und Seriennummer des Loggers und ob keine andere Integration oder App mit dem Logger verbunden ist."
+      "cannot_connect": "Keine Antwort von der Wallbox. Prüfe IP-Adresse, Port und Seriennummer des Loggers und ob keine andere Integration oder App mit dem Logger verbunden ist.",
+      "inverter_no_answer": "Keine Antwort vom Wechselrichter. Prüfe IP-Adresse, Port, Modbus-Geräte-ID und Seriennummer des Loggers und ob keine andere Integration oder App mit dem Logger verbunden ist."
     }
   },
   "options": {
@@ -38,7 +47,8 @@
           "rated_power": "Nennleistung des Wechselrichters (W), nur für Modelle ohne feste Größe",
           "remote_power_unit": "Einheit der Remote-Leistungswerte",
           "watt_step_policy": "Wattwerte zwischen zwei Registerschritten (0,1 % der Nennleistung)",
-          "transport": "Übertragung (tcp / rtutcp)",
+          "transport": "Übertragung (tcp / rtutcp / solarman_v5, nur lesend)",
+          "logger_serial": "Seriennummer des Loggers (nur für solarman_v5)",
           "address_offset": "Adress-Offset",
           "baudrate": "Baudrate (RTU über TCP)",
           "bytesize": "Datenbits (RTU über TCP)",
@@ -60,7 +70,8 @@
     },
     "error": {
       "invalid_input": "Einer der Werte ist ungültig.",
-      "rated_power_required": "Für Watt wird die Nennleistung des Wechselrichters benötigt. Gib sie ein oder wähle Prozent."
+      "rated_power_required": "Für Watt wird die Nennleistung des Wechselrichters benötigt. Gib sie ein oder wähle Prozent.",
+      "logger_serial_required": "Die Übertragung solarman_v5 benötigt die Seriennummer des Loggers."
     }
   },
   "selector": {
@@ -147,6 +158,9 @@
     },
     "entry_is_charger": {
       "message": "{title} ist eine Ladestation. Register können nur bei Wechselrichtern geschrieben werden."
+    },
+    "entry_is_read_only": {
+      "message": "{title} ist über Solarman V5 verbunden und kann nur ausgelesen werden."
     }
   }
 }

@@ -85,6 +85,12 @@ def _coordinator(hass: HomeAssistant, call: ServiceCall) -> DeyeModbusCoordinato
             translation_key="entry_is_charger",
             translation_placeholders={"title": entry.title},
         )
+    if runtime.get("read_only"):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="entry_is_read_only",
+            translation_placeholders={"title": entry.title},
+        )
     return runtime["coordinator"]
 
 

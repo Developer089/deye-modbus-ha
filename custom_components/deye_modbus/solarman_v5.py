@@ -1,7 +1,7 @@
 """Minimal client for the Solarman V5 protocol.
 
-The WiFi logger inside the Deye SUN-EVSE chargers does not speak plain Modbus
-TCP. On port 8899 it expects a Modbus RTU frame wrapped in a V5 envelope that
+The WiFi logger inside the Deye SUN-EVSE chargers, and the logger of some
+inverters, does not speak plain Modbus TCP. On port 8899 it expects a Modbus RTU frame wrapped in a V5 envelope that
 carries the logger's serial number:
 
     A5 | length | control code | sequence | logger serial | payload | sum | 15
