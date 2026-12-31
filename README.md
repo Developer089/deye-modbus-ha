@@ -74,6 +74,7 @@ When you add the integration you get a single setup form:
 | **Inverter model** | SUN-12K-SG05LP3 | Dropdown; selects the bundled register map. |
 | **Host / IP** | — | IP address of the inverter's logger or your RS485↔TCP gateway, e.g. `192.168.x.x`. |
 | **Port** | `8899` | See the port guidance below. |
+| **Transport** | `tcp` | `solarman_v5` for loggers that speak the Solarman V5 protocol, see below. |
 | **Modbus unit ID** | `1` | The Modbus slave/device address. Leave at `1` unless you changed it on a gateway. |
 | **Scan interval (s)** | `15` | How often to poll, range **5–300** seconds. |
 
@@ -83,6 +84,12 @@ When you add the integration you get a single setup form:
 - **`502`** — a third-party **RS485-to-TCP gateway** (Elfin EW11, USR, etc.) wired to the inverter's Modbus/BMS RS485 port. These typically speak standard Modbus TCP on 502.
 
 If you are unsure, try `8899` first; if no data appears, try `502`.
+
+### Loggers with the Solarman V5 protocol
+
+Some loggers do not speak Modbus TCP on port 8899 but the **Solarman V5** protocol. The log then shows `Invalid Modbus protocol id` and received data starting with `0xa5`. For these, set the **Transport** to `solarman_v5` and enter the **logger's serial number** (on the logger's web page and usually on its label). For an inverter you have already added, do it under **Configure**.
+
+This transport is **experimental and read-only** for inverters: you get the sensors, but no controls and no write actions. For control, use an RS485↔TCP gateway.
 
 ### Finding the inverter's IP
 
@@ -242,7 +249,8 @@ Open the integration and click **Configure** to change (no restart needed — th
 
 - **Scan interval** — 5–300 s.
 - **Remote power setpoint unit**, **Watt values between two register steps** and **Rated inverter power** — three-phase models only, see [Remote control](#remote-control-registers-11001111).
-- **Transport** — `tcp` (standard Modbus TCP) or `rtutcp` (RTU frame over a raw TCP socket, for some gateways).
+- **Transport** — `tcp` (standard Modbus TCP), `rtutcp` (RTU frame over a raw TCP socket, for some gateways) or `solarman_v5` (read-only, see [Loggers with the Solarman V5 protocol](#loggers-with-the-solarman-v5-protocol)).
+- **Logger serial number** — only for `solarman_v5`.
 - **Address offset** — added to every register address, for gateways that shift the map.
 - **Serial parameters** — baud rate, byte size, parity (N/E/O), stop bits (only relevant for `rtutcp`).
 - **Write mode** — Modbus function code used when a control entity (number / select / switch) writes a single register:
@@ -291,7 +299,7 @@ data:
 - **Only one Modbus master at a time.** The inverter/logger accepts a **single** Modbus connection. This integration will **conflict with the SolarMAN cloud logging and with any other Modbus poller** (a second HA integration, Node-RED, etc.). If the SolarMAN app / cloud is actively connected you may see dropouts — expect to give up cloud logging, or poll via a separate RS485 gateway.
 - **Setting a control has no effect / write timeouts.** Make sure *Write mode* in Options is `fc16`. Failed writes are logged by `custom_components.deye_modbus.coordinator` and shown as an error in the UI.
 - **Intermittent timeouts.** Increase the **scan interval**, reduce competing connections, or improve WiFi signal to the logger. For flaky gateways try the `rtutcp` transport in Options.
-- **`Invalid Modbus protocol id` in the log, with received data starting with `0xa5`.** The logger speaks the Solarman V5 protocol on this port instead of plain Modbus TCP. The integration supports V5 only for the EV chargers so far; read the inverter through an RS485↔TCP gateway instead.
+- **`Invalid Modbus protocol id` in the log, with received data starting with `0xa5`.** The logger speaks the Solarman V5 protocol on this port instead of plain Modbus TCP. Set the transport to `solarman_v5`, see [Loggers with the Solarman V5 protocol](#loggers-with-the-solarman-v5-protocol).
 - **Wrong or shifted values.** If a gateway shifts the address map, set an **address offset** in Options.
 
 ---

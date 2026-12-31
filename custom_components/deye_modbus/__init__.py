@@ -169,6 +169,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     charger_control = charger and entry.options.get(CONF_EXPERIMENTAL_CONTROL) is True
     if charger:
         transport, addr_offset = TRANSPORT_SOLARMAN_V5, 0
+    # The V5 client cannot write inverter registers.
+    read_only = not charger and transport == TRANSPORT_SOLARMAN_V5
     serial_params = {
         "baudrate": entry.options.get(CONF_BAUDRATE, DEFAULT_BAUDRATE),
         "bytesize": entry.options.get(CONF_BYTESIZE, DEFAULT_BYTESIZE),
@@ -194,6 +196,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         watt_step_policy,
     )
     controls_cfg += derive_tou_end_controls(controls_cfg)
+    if read_only:
+        controls_cfg = []  # their read-back sensors stay
     _LOGGER.info("Deye map path: %s (%s sensors, %s controls)",
                  mapping.get("path"), len(sensors_cfg), len(controls_cfg))
 
@@ -204,7 +208,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = DeyeModbusCoordinator(
         hass, host, port, unit_id, registers, scan_interval,
         transport=transport, serial_params=serial_params, address_offset=addr_offset,
-        write_mode=write_mode, logger_serial=entry.data.get(CONF_LOGGER_SERIAL),
+        write_mode=write_mode,
+        logger_serial=entry.options.get(CONF_LOGGER_SERIAL, entry.data.get(CONF_LOGGER_SERIAL)),
         allow_control=charger_control,
     )
     control = None
@@ -219,7 +224,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][entry.entry_id] = {
         "coordinator": coordinator, "registers": registers,
         "controls": controls_cfg, "model": model_key,
-        "charger_control": control,
+        "charger_control": control, "read_only": read_only,
     }
     await coordinator.async_config_entry_first_refresh()
     _migrate_entity_registry(hass, entry, controls_cfg)

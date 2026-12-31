@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **Experimental, read-only** support for inverters behind a logger that speaks the Solarman V5 protocol (#31). Choose the transport `solarman_v5` and enter the logger's serial number, when adding the inverter or later in the options. Controls and write actions are not available over this transport. Tested only against a simulated logger, not on a real inverter.
 - Option **Watt values between two register steps** for the remote power setpoints in watts (#29, thanks @mk-devs): round to the nearest step (default, as before), round down, or reject the value with an error. One step is 0.1 % of the rated power.
 
 ### Fixed

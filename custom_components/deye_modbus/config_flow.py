@@ -17,7 +17,7 @@ from homeassistant.helpers.selector import (
 from .const import (
     DOMAIN, CONF_UNIT_ID, CONF_SCAN_INTERVAL, CONF_MODEL,
     DEFAULT_SCAN_SECONDS, DEFAULT_PORT, DEFAULT_UNIT_ID,
-    CONF_TRANSPORT, DEFAULT_TRANSPORT,
+    CONF_TRANSPORT, DEFAULT_TRANSPORT, TRANSPORTS, TRANSPORT_SOLARMAN_V5,
     CONF_BAUDRATE, DEFAULT_BAUDRATE, CONF_BYTESIZE, DEFAULT_BYTESIZE,
     CONF_PARITY, DEFAULT_PARITY, CONF_STOPBITS, DEFAULT_STOPBITS,
     CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET, MIN_SCAN_SECONDS, MAX_SCAN_SECONDS,
@@ -35,6 +35,8 @@ from .models import (
 from .solarman_v5 import SolarmanV5Client, SolarmanV5Error
 
 _LOGGER = logging.getLogger(__name__)
+
+_LOGGER_SERIAL = vol.All(vol.Coerce(int), vol.Range(min=1, max=0xFFFFFFFF))
 
 
 def _model_selector(like: str | None = None) -> SelectSelector:
@@ -54,6 +56,7 @@ def _user_schema() -> vol.Schema:
         vol.Required(CONF_MODEL, default=DEFAULT_MODEL): _model_selector(),
         vol.Required(CONF_HOST): str,
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): int,
+        vol.Optional(CONF_TRANSPORT, default=DEFAULT_TRANSPORT): vol.In(TRANSPORTS),
         vol.Optional(CONF_UNIT_ID, default=DEFAULT_UNIT_ID): int,
         vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_SECONDS): vol.All(
             vol.Coerce(int), vol.Range(min=MIN_SCAN_SECONDS, max=MAX_SCAN_SECONDS)
@@ -82,6 +85,19 @@ async def _find_charger(host: str, port: int, serial: int) -> int | None:
         client.close()
 
 
+async def _inverter_answers(host: str, port: int, serial: int, unit_id: int) -> bool:
+    """Whether the inverter can be read through its Solarman V5 logger."""
+    client = SolarmanV5Client(host, port, serial, timeout=5)
+    try:
+        reply = await client.read_holding_registers(0, count=1, device_id=unit_id)
+    except (OSError, EOFError, SolarmanV5Error) as err:  # includes timeouts
+        _LOGGER.debug("No inverter on Modbus ID %s: %r", unit_id, err)
+        return False
+    finally:
+        client.close()
+    return not reply.isError()
+
+
 class DeyeModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -94,6 +110,9 @@ class DeyeModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if is_charger(user_input.get(CONF_MODEL)):
                 self._user_input = user_input
                 return await self.async_step_charger()
+            if user_input.get(CONF_TRANSPORT) == TRANSPORT_SOLARMAN_V5:
+                self._user_input = user_input
+                return await self.async_step_logger()
             return await self._async_create(user_input)
         return self.async_show_form(
             step_id="user", data_schema=_user_schema(), errors=errors
@@ -110,11 +129,25 @@ class DeyeModbusConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if unit_id is not None:
                 return await self._async_create({**data, CONF_UNIT_ID: unit_id})
             errors["base"] = "cannot_connect"
-        schema = vol.Schema({
-            vol.Required(CONF_LOGGER_SERIAL): vol.All(vol.Coerce(int), vol.Range(min=1, max=0xFFFFFFFF)),
-        })
+        schema = vol.Schema({vol.Required(CONF_LOGGER_SERIAL): _LOGGER_SERIAL})
         return self.async_show_form(
             step_id="charger", data_schema=self.add_suggested_values_to_schema(schema, user_input), errors=errors
+        )
+
+    async def async_step_logger(self, user_input: dict[str, Any] | None = None):
+        """Ask for the serial number of the inverter's Solarman V5 logger."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data = {**self._user_input, **user_input}
+            if await _inverter_answers(
+                data[CONF_HOST], data.get(CONF_PORT, DEFAULT_PORT), data[CONF_LOGGER_SERIAL],
+                data.get(CONF_UNIT_ID, DEFAULT_UNIT_ID),
+            ):
+                return await self._async_create(data)
+            errors["base"] = "inverter_no_answer"
+        schema = vol.Schema({vol.Required(CONF_LOGGER_SERIAL): _LOGGER_SERIAL})
+        return self.async_show_form(
+            step_id="logger", data_schema=self.add_suggested_values_to_schema(schema, user_input), errors=errors
         )
 
     async def _async_create(self, user_input: dict[str, Any]):
@@ -200,7 +233,7 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
         self, model: str | None = None, clear_configured_rated_power: bool = False
     ) -> vol.Schema:
         transport = str(self._entry_default(CONF_TRANSPORT, DEFAULT_TRANSPORT)).lower()
-        if transport not in {"tcp", "rtutcp"}:
+        if transport not in TRANSPORTS:
             transport = DEFAULT_TRANSPORT
         parity = str(self._entry_default(CONF_PARITY, DEFAULT_PARITY)).upper()
         if parity not in {"N", "E", "O"}:
@@ -236,7 +269,11 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
                 if has_remote_power(model)
                 else {}
             ),
-            vol.Optional(CONF_TRANSPORT, default=transport): vol.In(["tcp", "rtutcp"]),
+            vol.Optional(CONF_TRANSPORT, default=transport): vol.In(TRANSPORTS),
+            vol.Optional(
+                CONF_LOGGER_SERIAL,
+                description={"suggested_value": self._entry_default(CONF_LOGGER_SERIAL, None)},
+            ): _LOGGER_SERIAL,
             vol.Optional(CONF_WRITE_MODE, default=write_mode): vol.In(WRITE_MODES),
             vol.Optional(CONF_ADDR_OFFSET, default=self._entry_int_default(CONF_ADDR_OFFSET, DEFAULT_ADDR_OFFSET)): vol.Coerce(int),
             vol.Optional(CONF_BAUDRATE, default=self._entry_int_default(CONF_BAUDRATE, DEFAULT_BAUDRATE)): vol.Coerce(int),
@@ -284,7 +321,14 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
             except vol.Invalid:
                 errors["base"] = "invalid_input"
             else:
-                if not _lacks_rated_power(user_input):
+                if (
+                    user_input.get(CONF_TRANSPORT) == TRANSPORT_SOLARMAN_V5
+                    and not user_input.get(CONF_LOGGER_SERIAL)
+                ):
+                    errors["base"] = "logger_serial_required"
+                elif _lacks_rated_power(user_input):
+                    errors["base"] = "rated_power_required"
+                else:
                     if (
                         model_changed_from_entry
                         and model_rated_power is None
@@ -292,7 +336,6 @@ class DeyeModbusOptionsFlow(config_entries.OptionsFlow):
                     ):
                         user_input.setdefault(CONF_RATED_POWER, None)
                     return self.async_create_entry(title="", data=user_input)
-                errors["base"] = "rated_power_required"
         return self.async_show_form(
             step_id=step_id,
             data_schema=self.add_suggested_values_to_schema(

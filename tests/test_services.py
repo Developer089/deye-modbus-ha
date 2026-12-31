@@ -60,11 +60,12 @@ def hass(services):
         ("second", models.DEFAULT_MODEL, _State.LOADED, "deye_modbus"),
         ("unloaded", models.DEFAULT_MODEL, _State.NOT_LOADED, "deye_modbus"),
         ("charger", charger, _State.LOADED, "deye_modbus"),
+        ("v5", models.DEFAULT_MODEL, _State.LOADED, "deye_modbus"),
         ("foreign", None, _State.LOADED, "other"),
     ):
         entries[entry_id] = SimpleNamespace(domain=domain, state=state, title=entry_id)
         if domain == "deye_modbus" and state is _State.LOADED:
-            runtime[entry_id] = {"coordinator": _Coordinator(), "model": model}
+            runtime[entry_id] = {"coordinator": _Coordinator(), "model": model, "read_only": entry_id == "v5"}
     hass = SimpleNamespace(
         admin_services={},
         data={"deye_modbus": runtime},
@@ -100,6 +101,7 @@ def test_each_call_reaches_the_chosen_inverter(hass):
     ("foreign", "entry_not_found"),
     ("unloaded", "entry_not_loaded"),
     ("charger", "entry_is_charger"),
+    ("v5", "entry_is_read_only"),
 ])
 def test_other_entries_are_refused(hass, entry_id, key):
     with pytest.raises(_ServiceValidationError) as err:

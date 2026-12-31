@@ -4,11 +4,12 @@
     "step": {
       "user": {
         "title": "Připojit střídač Deye",
-        "description": "Vyberte model střídače a zadejte údaje pro připojení přes Modbus. Deye WiFi/LAN loggery obvykle poslouchají Modbus TCP na portu 8899; převodníky RS485-na-TCP většinou používají 502.",
+        "description": "Vyberte model střídače a zadejte údaje pro připojení přes Modbus. Deye WiFi/LAN loggery obvykle poslouchají Modbus TCP na portu 8899; převodníky RS485-na-TCP většinou používají 502. Pokud logger používá protokol Solarman V5 (v logu je „Invalid Modbus protocol id“ a data začínající 0xa5), zvolte transport solarman_v5; střídač se pak jen čte. U nabíječek se transport ignoruje.",
         "data": {
           "model": "Model střídače",
           "host": "Host / IP adresa",
           "port": "Port",
+          "transport": "Transport (tcp / rtutcp / solarman_v5)",
           "unit_id": "Modbus unit ID (slave)",
           "scan_interval": "Interval čtení (s)"
         }
@@ -19,13 +20,21 @@
         "data": {
           "logger_serial": "Sériové číslo loggeru"
         }
+      },
+      "logger": {
+        "title": "Logger Solarman V5",
+        "description": "Zadejte sériové číslo loggeru střídače. Najdete ho v informacích o zařízení na webové stránce loggeru, která se otevře po zadání jeho IP adresy do prohlížeče, a obvykle i na štítku loggeru. Přes tento transport se střídač jen čte.",
+        "data": {
+          "logger_serial": "Sériové číslo loggeru"
+        }
       }
     },
     "abort": {
       "already_configured": "Toto zařízení je již nakonfigurováno."
     },
     "error": {
-      "cannot_connect": "Nabíječka neodpovídá. Zkontrolujte IP adresu, port a sériové číslo loggeru a to, že k loggeru není připojená jiná integrace nebo aplikace."
+      "cannot_connect": "Nabíječka neodpovídá. Zkontrolujte IP adresu, port a sériové číslo loggeru a to, že k loggeru není připojená jiná integrace nebo aplikace.",
+      "inverter_no_answer": "Střídač neodpovídá. Zkontrolujte IP adresu, port, Modbus unit ID a sériové číslo loggeru a to, že k loggeru není připojená jiná integrace nebo aplikace."
     }
   },
   "options": {
@@ -38,7 +47,8 @@
           "rated_power": "Jmenovitý výkon střídače (W), použije se jen u modelu bez pevné velikosti",
           "remote_power_unit": "Jednotka dálkového nastavení výkonu",
           "watt_step_policy": "Hodnoty ve wattech mezi dvěma kroky registru (0,1 % jmenovitého výkonu)",
-          "transport": "Transport (tcp / rtutcp)",
+          "transport": "Transport (tcp / rtutcp / solarman_v5, ten je jen pro čtení)",
+          "logger_serial": "Sériové číslo loggeru (jen pro solarman_v5)",
           "address_offset": "Adresní offset",
           "baudrate": "Baudrate (RTU přes TCP)",
           "bytesize": "Datové bity (RTU přes TCP)",
@@ -60,7 +70,8 @@
     },
     "error": {
       "invalid_input": "Některá z hodnot není platná.",
-      "rated_power_required": "Pro watty je potřeba jmenovitý výkon střídače. Zadejte ho, nebo zvolte procenta."
+      "rated_power_required": "Pro watty je potřeba jmenovitý výkon střídače. Zadejte ho, nebo zvolte procenta.",
+      "logger_serial_required": "Transport solarman_v5 potřebuje sériové číslo loggeru."
     }
   },
   "selector": {
@@ -147,6 +158,9 @@
     },
     "entry_is_charger": {
       "message": "{title} je nabíječka. Do registrů lze zapisovat jen u měničů."
+    },
+    "entry_is_read_only": {
+      "message": "{title} je připojený přes Solarman V5, který je jen pro čtení."
     }
   }
 }

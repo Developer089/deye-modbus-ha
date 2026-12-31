@@ -76,6 +76,7 @@ Beim Hinzufügen der Integration erscheint ein einziges Formular:
 | **Wechselrichtermodell** | SUN-12K-SG05LP3 | Auswahlliste; bestimmt die mitgelieferte Registerkarte. |
 | **Host / IP-Adresse** | — | IP-Adresse des Loggers oder des RS485↔TCP-Gateways, z. B. `192.168.x.x`. |
 | **Port** | `8899` | Siehe „Welcher Port?“. |
+| **Übertragung** | `tcp` | `solarman_v5` für Logger mit dem Protokoll Solarman V5, siehe unten. |
 | **Modbus-Geräte-ID (Slave)** | `1` | Slave-Adresse. Bei `1` belassen, sofern sie nicht am Gateway geändert wurde. |
 | **Abfrageintervall (s)** | `15` | Wie oft abgefragt wird, **5–300** Sekunden. |
 
@@ -85,6 +86,12 @@ Beim Hinzufügen der Integration erscheint ein einziges Formular:
 - **`502`** – ein **RS485-zu-TCP-Gateway** eines anderen Herstellers (Elfin EW11, USR usw.) am Modbus-/BMS-RS485-Anschluss des Wechselrichters. Diese Geräte sprechen meist normales Modbus TCP auf Port 502.
 
 Im Zweifel zuerst `8899` versuchen; kommen keine Daten, dann `502`.
+
+### Logger mit dem Protokoll Solarman V5
+
+Manche Logger sprechen auf Port 8899 nicht Modbus TCP, sondern **Solarman V5**. Im Protokoll stehen dann `Invalid Modbus protocol id` und empfangene Daten, die mit `0xa5` beginnen. Stelle in diesem Fall die **Übertragung** auf `solarman_v5` und gib die **Seriennummer des Loggers** ein (auf der Webseite des Loggers und meist auf seinem Aufkleber). Bei einem bereits hinzugefügten Wechselrichter geht das unter **Konfigurieren**.
+
+Diese Übertragung ist für Wechselrichter **experimentell und nur lesend**: Es gibt die Sensoren, aber keine Steuerelemente und keine Schreibaktionen. Zum Steuern verwende ein RS485↔TCP-Gateway.
 
 ### IP-Adresse des Wechselrichters finden
 
@@ -244,7 +251,8 @@ Getestet vom Autor des Beitrags, [@mk-devs](https://github.com/mk-devs), an eine
 
 - **Abfrageintervall** – 5–300 s.
 - **Einheit der Remote-Leistungswerte** und **Nennleistung des Wechselrichters** – nur bei dreiphasigen Modellen, siehe Fernsteuerung.
-- **Übertragung** – `tcp` (normales Modbus TCP) oder `rtutcp` (RTU-Rahmen über eine einfache TCP-Verbindung, für manche Gateways).
+- **Übertragung** – `tcp` (normales Modbus TCP), `rtutcp` (RTU-Rahmen über eine einfache TCP-Verbindung, für manche Gateways) oder `solarman_v5` (nur lesend, siehe [Logger mit dem Protokoll Solarman V5](#logger-mit-dem-protokoll-solarman-v5)).
+- **Seriennummer des Loggers** – nur für `solarman_v5`.
 - **Adress-Offset** – Korrektur für Gateways, die die Registeradressen verschieben.
 - **Serielle Parameter** – Baudrate, Datenbits, Parität (N/E/O), Stoppbits (nur für `rtutcp`).
 - **Funktionscode zum Schreiben** – Modbus-Funktionscode, mit dem ein Steuerelement (Zahl / Auswahl / Schalter) ein einzelnes Register schreibt:

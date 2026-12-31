@@ -4,11 +4,12 @@
     "step": {
       "user": {
         "title": "Connect Deye inverter",
-        "description": "Select your inverter model and enter the Modbus connection details. Deye WiFi/LAN loggers usually expose Modbus TCP on port 8899; RS485-to-TCP gateways commonly use 502.",
+        "description": "Select your inverter model and enter the Modbus connection details. Deye WiFi/LAN loggers usually expose Modbus TCP on port 8899; RS485-to-TCP gateways commonly use 502. If the logger speaks Solarman V5 (the log shows \"Invalid Modbus protocol id\" and data starting with 0xa5), choose the transport solarman_v5; the inverter is then read-only. The transport is ignored for chargers.",
         "data": {
           "model": "Inverter model",
           "host": "Host / IP address",
           "port": "Port",
+          "transport": "Transport (tcp / rtutcp / solarman_v5)",
           "unit_id": "Modbus unit ID (slave)",
           "scan_interval": "Scan interval (s)"
         }
@@ -19,13 +20,21 @@
         "data": {
           "logger_serial": "Logger serial number"
         }
+      },
+      "logger": {
+        "title": "Solarman V5 logger",
+        "description": "Enter the serial number of the inverter's logger. It is shown under device information on the logger's web page, which opens when you enter its IP address in a browser, and usually on the logger's label. The inverter is read-only over this transport.",
+        "data": {
+          "logger_serial": "Logger serial number"
+        }
       }
     },
     "abort": {
       "already_configured": "This device is already configured."
     },
     "error": {
-      "cannot_connect": "No answer from the charger. Check the IP address, port and logger serial number, and that no other integration or app is connected to the logger."
+      "cannot_connect": "No answer from the charger. Check the IP address, port and logger serial number, and that no other integration or app is connected to the logger.",
+      "inverter_no_answer": "No answer from the inverter. Check the IP address, port, Modbus unit ID and logger serial number, and that no other integration or app is connected to the logger."
     }
   },
   "options": {
@@ -38,7 +47,8 @@
           "rated_power": "Rated inverter power (W), only used when the model has no fixed size",
           "remote_power_unit": "Remote power setpoint unit",
           "watt_step_policy": "Watt values between two register steps (0.1% of rated power)",
-          "transport": "Transport (tcp / rtutcp)",
+          "transport": "Transport (tcp / rtutcp / solarman_v5, which is read-only)",
+          "logger_serial": "Logger serial number (solarman_v5 only)",
           "address_offset": "Address offset",
           "baudrate": "Baud rate (RTU over TCP)",
           "bytesize": "Byte size (RTU over TCP)",
@@ -60,7 +70,8 @@
     },
     "error": {
       "invalid_input": "One of the values is not valid.",
-      "rated_power_required": "Watts need the inverter's rated power. Enter it, or choose percent."
+      "rated_power_required": "Watts need the inverter's rated power. Enter it, or choose percent.",
+      "logger_serial_required": "The transport solarman_v5 needs the logger's serial number."
     }
   },
   "selector": {
@@ -147,6 +158,9 @@
     },
     "entry_is_charger": {
       "message": "{title} is a charger. Registers can only be written to inverters."
+    },
+    "entry_is_read_only": {
+      "message": "{title} is connected over Solarman V5, which is read-only."
     }
   }
 }
